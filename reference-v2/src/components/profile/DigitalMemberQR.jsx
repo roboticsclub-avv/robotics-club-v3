@@ -68,7 +68,7 @@ export default function DigitalMemberQR({ profile }) {
             <span className="text-[9px] text-[var(--text-muted)] uppercase tracking-wider block font-bold">
               RC MEMBER ID
             </span>
-            <span className="text-[var(--accent-purple)] font-bold text-xs truncate block" title={rcMemberId}>
+            <span className="requisition-accent font-bold text-xs truncate block" title={rcMemberId}>
               {rcMemberId}
             </span>
           </div>

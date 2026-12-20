@@ -109,10 +109,10 @@ export default function Navbar() {
                   {/* Rightmost Profile Button (Integrated Admin Tag & Logout Overlay Trigger) */}
                   <button
                     onClick={() => setShowProfileModal(!showProfileModal)}
-                    className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-white transition-all hover:scale-105 shadow-sm group"
+                    className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm group"
                     title="View Profile, Settings, Logout & Hardware Status"
                   >
-                    <div className="w-6 h-6 rounded-full overflow-hidden bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-bold text-[10px] shrink-0">
+                    <div className="w-6 h-6 rounded-full overflow-hidden bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-[var(--accent-teal)] font-bold text-[10px] shrink-0">
                       {profile?.photoURL ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={profile.photoURL} alt={profile.name || "User"} className="w-full h-full object-cover" />
@@ -126,7 +126,7 @@ export default function Navbar() {
                     </span>
 
                     {/* Integrated Role Tag (ADMIN / MEMBER inside Profile Button) */}
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 border border-cyan-500/35 text-[var(--accent-teal)]">
                       {profile?.role || (isAdmin ? "ADMIN" : "MEMBER")}
                     </span>
                   </button>
@@ -185,9 +185,9 @@ export default function Navbar() {
                 setMobileOpen(false);
                 setShowProfileModal(true);
               }}
-              className="w-full py-2.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[var(--text-primary)] font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2"
             >
-              <div className="w-5 h-5 rounded-full overflow-hidden bg-cyan-500/20 flex items-center justify-center text-cyan-400 font-bold text-[9px]">
+              <div className="w-5 h-5 rounded-full overflow-hidden bg-cyan-500/20 flex items-center justify-center text-[var(--accent-teal)] font-bold text-[9px]">
                 {profile?.photoURL ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={profile.photoURL} alt={profile.name || "User"} className="w-full h-full object-cover" />

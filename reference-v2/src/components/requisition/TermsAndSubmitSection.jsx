@@ -45,7 +45,7 @@ export default function TermsAndSubmitSection({
           className="mt-1 w-5 h-5 rounded border-[var(--border-card)] bg-[var(--bg-secondary)] text-[var(--accent-purple)] focus:ring-[var(--accent-purple)] cursor-pointer"
         />
         <label htmlFor="policy-consent" className="text-xs sm:text-sm text-[var(--text-primary)] cursor-pointer select-none leading-relaxed font-inter">
-          I have read and agree to all <span className="text-[var(--accent-purple)] font-semibold">Robotics Club Hardware Usage Policies</span>. I accept full financial and disciplinary responsibility for the proper care and timely return of all issued components.
+          I have read and agree to all <span className="requisition-accent font-semibold">Robotics Club Hardware Usage Policies</span>. I accept full financial and disciplinary responsibility for the proper care and timely return of all issued components.
         </label>
       </div>
       {errors?.agreedToPolicies && (

@@ -107,7 +107,7 @@ export default function ProfileHardwareSection({ allocations = [], onRefresh }) 
                   <button
                     onClick={() => handleExtendHardware(item.id, item.expectedReturn || item.expected_return)}
                     disabled={extendingId === item.id}
-                    className="px-3 py-1 bg-[var(--accent-teal)] hover:brightness-110 text-[var(--bg-primary)] rounded-lg text-xs font-orbitron font-bold transition-all disabled:opacity-50"
+                    className="px-3 py-1 bg-[var(--accent-teal)] hover:brightness-110 text-white rounded-lg text-xs font-orbitron font-bold transition-all disabled:opacity-50"
                   >
                     {extendingId === item.id ? "Extending..." : "Request Extension"}
                   </button>

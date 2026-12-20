@@ -60,7 +60,7 @@ export default function ProfileAttendanceHistory({ userId }) {
   return (
     <div className="space-y-4 font-inter">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--accent-purple)] flex items-center gap-2">
+        <h3 className="text-xs font-mono font-bold uppercase tracking-widest requisition-accent flex items-center gap-2">
           <span>📋</span> EVENT ATTENDANCE HISTORY
         </h3>
         <button

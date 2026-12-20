@@ -125,7 +125,7 @@ export default function ExtensionRequestModal({ request, user, onClose, onSucces
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-50"
             >
               {submitting ? "Submitting..." : "Submit Extension Request"}
             </button>

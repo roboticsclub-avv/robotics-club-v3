@@ -153,7 +153,7 @@ export default function StudentMembers() {
                 <img
                   src={`${basePath}${member.image}`}
                   alt={`${member.name} Cutout`}
-                  className={styles.cardCutout}
+                  className={`${styles.cardCutout} ${member.id === 'shashwat' ? styles.presidentCutout : ''}`}
                 />
               </div>
 
