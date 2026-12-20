@@ -387,3 +387,14 @@
     line-height: 1.6;
     white-space: pre-wrap;
 }
+
+:global(.theme-cosmic) .facultyRole,
+:global(.theme-cosmic) .memberRole,
+:global(.theme-cosmic) .modalRole {
+    color: #DDD6FE !important;
+}
+
+:global(.theme-cosmic) .viewProfileBtn {
+    color: #DDD6FE;
+    border-color: rgba(167, 139, 250, 0.45);
+}

@@ -128,3 +128,9 @@
         grid-template-columns: 1fr;
     }
 }
+
+:global(.theme-cosmic) .eventTag {
+    color: #DDD6FE;
+    background: rgba(124, 58, 237, 0.2);
+    border-color: rgba(167, 139, 250, 0.35);
+}

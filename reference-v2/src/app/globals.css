@@ -46,20 +46,20 @@
 /* 1. Cosmic (Default Dark/Purple/Orange) */
 .theme-cosmic {
   --bg-primary: transparent;
-  --bg-secondary: rgba(17, 17, 17, 0.5);
-  --bg-card: rgba(255, 255, 255, 0.03);
-  --bg-card-hover: rgba(255, 255, 255, 0.06);
-  --text-primary: #f5f5f5;
-  --text-secondary: #a0a0a0;
-  --text-muted: #666666;
+  --bg-secondary: rgba(12, 14, 24, 0.86);
+  --bg-card: rgba(10, 12, 22, 0.72);
+  --bg-card-hover: rgba(16, 19, 34, 0.84);
+  --text-primary: #FFF4DE;
+  --text-secondary: #DED3C1;
+  --text-muted: #B6ABA0;
   --accent-orange: #ff6b35;
   --accent-purple: #7c3aed;
   --accent-teal: #06b6d4;
   --accent-orange-glow: rgba(255, 107, 53, 0.15);
-  --accent-purple-glow: rgba(124, 58, 237, 0.15);
+  --accent-purple-glow: rgba(124, 58, 237, 0.18);
   --accent-teal-glow: rgba(6, 182, 212, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-card: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 244, 222, 0.1);
+  --border-card: rgba(255, 244, 222, 0.14);
 }
 
 /* 2. Aurora (Cyber Light Theme) */
@@ -71,8 +71,10 @@
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
-  --accent-orange: #10b981; /* Aurora Emerald */
-  --accent-purple: #06b6d4; /* Aurora Cyber Teal */
+  --accent-orange: #10b981;
+  /* Aurora Emerald */
+  --accent-purple: #06b6d4;
+  /* Aurora Cyber Teal */
   --accent-teal: #3b82f6;
   --accent-orange-glow: rgba(16, 185, 129, 0.12);
   --accent-purple-glow: rgba(6, 182, 212, 0.12);
@@ -90,8 +92,10 @@
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #475569;
-  --accent-orange: #ffffff; /* Slate White */
-  --accent-purple: #334155; /* Dark Chrome */
+  --accent-orange: #ffffff;
+  /* Slate White */
+  --accent-purple: #334155;
+  /* Dark Chrome */
   --accent-teal: #475569;
   --accent-orange-glow: rgba(255, 255, 255, 0.1);
   --accent-purple-glow: rgba(51, 65, 85, 0.15);
@@ -115,7 +119,8 @@ html {
 }
 
 /* Lenis smooth scrolling defaults */
-html.lenis, html.lenis body {
+html.lenis,
+html.lenis body {
   height: auto;
 }
 
@@ -135,16 +140,21 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
-body, input, textarea, select {
+body,
+input,
+textarea,
+select {
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Explicit font utility overrides — must beat the base reset above */
-.font-orbitron, .font-orbitron * {
+.font-orbitron,
+.font-orbitron * {
   font-family: var(--font-orbitron), sans-serif !important;
 }
 
-.font-inter, .font-inter * {
+.font-inter,
+.font-inter * {
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
 }
 
@@ -286,12 +296,15 @@ spline-viewer {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(8px);         /* Reduced from 12px — cheaper GPU cost */
+  backdrop-filter: blur(8px);
+  /* Reduced from 12px — cheaper GPU cost */
   -webkit-backdrop-filter: blur(8px);
   transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-medium);
   will-change: transform;
-  transform: translateZ(0);           /* Promote to its own GPU layer */
-  isolation: isolate;                 /* Contain the backdrop-filter stacking context */
+  transform: translateZ(0);
+  /* Promote to its own GPU layer */
+  isolation: isolate;
+  /* Contain the backdrop-filter stacking context */
 }
 
 .glass-card:hover {
@@ -395,4 +408,70 @@ spline-viewer::part(logo) {
 .animate-scroll {
   animation: scroll var(--animation-duration, 40s) linear infinite;
   animation-direction: var(--animation-direction);
-}
+}
+
+/* ===== COSMIC MODE ACCESSIBILITY & CONTRAST LAYER ===== */
+.theme-cosmic .glass-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.theme-cosmic input::placeholder,
+.theme-cosmic textarea::placeholder {
+  color: #A89F91;
+  opacity: 1;
+}
+
+.theme-cosmic .text-gray-400,
+.theme-cosmic .text-slate-400 {
+  color: var(--text-secondary);
+}
+
+.theme-cosmic .text-gray-500,
+.theme-cosmic .text-gray-600,
+.theme-cosmic .text-slate-500,
+.theme-cosmic .text-slate-600 {
+  color: var(--text-muted);
+}
+
+.theme-cosmic .text-purple-400,
+.theme-cosmic .text-purple-500,
+.theme-cosmic .text-violet-400,
+.theme-cosmic .text-violet-500 {
+  color: #DDD6FE;
+}
+
+.theme-cosmic .hover\:text-purple-300:hover,
+.theme-cosmic .hover\:text-purple-400:hover {
+  color: #FFF4DE;
+}
+
+/* Requisition accent text across all 3 themes */
+.theme-cosmic .requisition-accent {
+  color: #DDD6FE;
+}
+.theme-aurora .requisition-accent {
+  color: var(--accent-teal);
+}
+.theme-deepspace .requisition-accent {
+  color: var(--text-primary);
+}
+
+.theme-cosmic input[type="date"],
+.theme-deepspace input[type="date"] {
+  color-scheme: dark;
+}
+
+.theme-aurora input[type="date"] {
+  color-scheme: light;
+}
+
+/* Aurora light-mode readability for light Tailwind text utilities */
+.theme-aurora .text-cyan-300,
+.theme-aurora .text-cyan-400 {
+  color: #0369a1;
+}
+
+.theme-aurora .text-purple-400 {
+  color: #6d28d9;
+}

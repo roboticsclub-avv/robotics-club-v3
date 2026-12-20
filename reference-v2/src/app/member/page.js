@@ -240,7 +240,7 @@ export default function MemberPage() {
                 <span className="font-orbitron font-bold tracking-widest text-xs sm:text-sm text-[var(--text-primary)]">
                   ROBOTICS CLUB
                 </span>
-                <span className="font-orbitron text-[10px] text-[var(--accent-purple)] font-bold tracking-wider">
+                <span className="font-orbitron text-[10px] requisition-accent font-bold tracking-wider">
                   MEMBER HUB
                 </span>
               </div>
@@ -301,7 +301,7 @@ export default function MemberPage() {
               <div className="flex items-center gap-3 shrink-0">
                 <Link
                   href="/requisition"
-                  className="px-6 py-3.5 rounded-2xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-xl shadow-[var(--accent-purple-glow)] flex items-center justify-center gap-2 text-center"
+                  className="px-6 py-3.5 rounded-2xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-xl shadow-[var(--accent-purple-glow)] flex items-center justify-center gap-2 text-center"
                 >
                   <span>+</span> NEW REQUISITION
                 </Link>
@@ -362,7 +362,7 @@ export default function MemberPage() {
               onClick={() => setActiveTab("history")}
               className={`pb-4 font-bold tracking-wider relative transition-colors ${
                 activeTab === "history"
-                  ? "text-[var(--accent-purple)]"
+                  ? "requisition-accent"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -376,7 +376,7 @@ export default function MemberPage() {
               onClick={() => setActiveTab("requisition")}
               className={`pb-4 font-bold tracking-wider relative transition-colors ${
                 activeTab === "requisition"
-                  ? "text-[var(--accent-purple)]"
+                  ? "requisition-accent"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -390,7 +390,7 @@ export default function MemberPage() {
               onClick={() => setActiveTab("settings")}
               className={`pb-4 font-bold tracking-wider relative transition-colors ${
                 activeTab === "settings"
-                  ? "text-[var(--accent-purple)]"
+                  ? "requisition-accent"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -403,7 +403,7 @@ export default function MemberPage() {
 
           {/* Tab Views */}
           {loading ? (
-            <div className="text-center py-20 text-[var(--accent-purple)] font-orbitron animate-pulse uppercase tracking-widest text-xs sm:text-sm">
+            <div className="text-center py-20 requisition-accent font-orbitron animate-pulse uppercase tracking-widest text-xs sm:text-sm">
               Syncing Member Hub Database...
             </div>
           ) : activeTab === "history" ? (
@@ -436,7 +436,7 @@ export default function MemberPage() {
                       onClick={() => setHistoryStatusFilter(status)}
                       className={`px-3 py-1.5 rounded-lg border capitalize whitespace-nowrap transition-all ${
                         historyStatusFilter === status
-                          ? "bg-[var(--accent-purple)] text-[var(--bg-primary)] border-[var(--accent-purple)] font-bold font-orbitron"
+                          ? "bg-[var(--accent-purple)] text-white border-[var(--accent-purple)] font-bold font-orbitron"
                           : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-card)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -451,7 +451,7 @@ export default function MemberPage() {
                   <p>No requisition records matching your criteria.</p>
                   <Link
                     href="/requisition"
-                    className="inline-block px-5 py-2.5 rounded-xl bg-[var(--accent-purple)] text-[var(--bg-primary)] font-orbitron font-bold text-xs shadow-lg shadow-[var(--accent-purple-glow)]"
+                    className="inline-block px-5 py-2.5 rounded-xl bg-[var(--accent-purple)] text-white font-orbitron font-bold text-xs shadow-lg shadow-[var(--accent-purple-glow)]"
                   >
                     + Create Requisition Request
                   </Link>
@@ -463,7 +463,7 @@ export default function MemberPage() {
                   const statusColors = {
                     pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
                     approved: "bg-teal-500/15 text-teal-300 border-teal-500/30",
-                    issued: "bg-[var(--accent-purple-glow)] text-[var(--accent-purple)] border-[var(--accent-purple)]/40",
+                    issued: "bg-[var(--accent-purple-glow)] requisition-accent border-[var(--accent-purple)]/40",
                     returned: "bg-gray-500/15 text-gray-300 border-gray-500/30",
                     rejected: "bg-red-500/15 text-red-300 border-red-500/30",
                     overdue: "bg-red-500/25 text-red-300 border-red-500/40 animate-pulse",
@@ -482,7 +482,7 @@ export default function MemberPage() {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
                         <div className="space-y-1">
                           <div className="flex items-center gap-3">
-                            <span className="font-orbitron font-bold text-sm text-[var(--accent-purple)] tracking-wider">
+                            <span className="font-orbitron font-bold text-sm requisition-accent tracking-wider">
                               {req.final_requisition_id || req.temp_request_id}
                             </span>
                             <span
@@ -545,7 +545,7 @@ export default function MemberPage() {
                               </span>
                             ))}
                             {remainingItemCount > 0 && (
-                              <span className="text-xs font-mono px-3 py-1 rounded-lg bg-[var(--accent-purple-glow)] text-[var(--accent-purple)] border border-[var(--accent-purple)]/30 font-bold">
+                              <span className="text-xs font-mono px-3 py-1 rounded-lg bg-[var(--accent-purple-glow)] requisition-accent border border-[var(--accent-purple)]/30 font-bold">
                                 +{remainingItemCount} more
                               </span>
                             )}
@@ -572,7 +572,7 @@ export default function MemberPage() {
                         {isIssued && (
                           <button
                             onClick={() => setSelectedExtensionRequest(req)}
-                            className="px-4 py-2 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-orbitron font-bold text-xs transition-colors shadow-md shadow-[var(--accent-purple-glow)]"
+                            className="px-4 py-2 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs transition-colors shadow-md shadow-[var(--accent-purple-glow)]"
                           >
                             Request Extension
                           </button>
@@ -613,7 +613,7 @@ export default function MemberPage() {
                       onClick={() => setCatalogCategory(cat)}
                       className={`px-3 py-1.5 rounded-lg border capitalize whitespace-nowrap transition-all ${
                         catalogCategory === cat
-                          ? "bg-[var(--accent-purple)] text-[var(--bg-primary)] border-[var(--accent-purple)] font-bold font-orbitron"
+                          ? "bg-[var(--accent-purple)] text-white border-[var(--accent-purple)] font-bold font-orbitron"
                           : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-card)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -651,7 +651,7 @@ export default function MemberPage() {
 
                       <Link
                         href="/requisition"
-                        className="w-full py-2.5 bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all text-center block shadow-md shadow-[var(--accent-purple-glow)]"
+                        className="w-full py-2.5 bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all text-center block shadow-md shadow-[var(--accent-purple-glow)]"
                       >
                         + REQUISITION ITEM
                       </Link>
@@ -689,7 +689,7 @@ export default function MemberPage() {
                           className="object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-2xl font-bold font-orbitron text-[var(--accent-purple)]">
+                        <div className="w-full h-full flex items-center justify-center text-2xl font-bold font-orbitron requisition-accent">
                           {profile?.name?.charAt(0) || "M"}
                         </div>
                       )}
@@ -722,7 +722,7 @@ export default function MemberPage() {
                     {/* Distinct Field 2: RC Member ID */}
                     <div className="p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)]">
                       <span className="text-[var(--text-muted)] block text-[10px] uppercase font-semibold">RC Member ID</span>
-                      <span className="text-[var(--accent-purple)] font-bold text-sm">
+                      <span className="requisition-accent font-bold text-sm">
                         {profile?.memberId || profile?.member_id || profile?.rc_id || "N/A"}
                       </span>
                     </div>
@@ -771,7 +771,7 @@ export default function MemberPage() {
                   <button
                     type="submit"
                     disabled={savingEmail || !newEmail.trim()}
-                    className="px-6 py-3 bg-[var(--accent-purple)] hover:brightness-110 disabled:opacity-50 text-[var(--bg-primary)] font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all uppercase cursor-pointer shadow-md shadow-[var(--accent-purple-glow)]"
+                    className="px-6 py-3 bg-[var(--accent-purple)] hover:brightness-110 disabled:opacity-50 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all uppercase cursor-pointer shadow-md shadow-[var(--accent-purple-glow)]"
                   >
                     {savingEmail ? "Updating Email..." : "Update Email"}
                   </button>

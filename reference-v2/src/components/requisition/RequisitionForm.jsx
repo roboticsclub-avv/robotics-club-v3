@@ -163,6 +163,11 @@ export default function RequisitionForm({ isEmbedded = false }) {
 
   // Handle Form Submission
   const handleSubmit = async () => {
+    if (!user?.id) {
+      setErrors({ agreedToPolicies: "Please sign in to submit a hardware requisition." });
+      return;
+    }
+
     const validation = validateRequisitionForm(formData, selectedItems);
     if (!validation.isValid) {
       setErrors(validation.errors);
@@ -255,7 +260,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
           </h2>
           <p className="text-sm text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
             You currently have an active hardware request{" "}
-            <span className="font-mono text-[var(--accent-purple)] font-bold">
+            <span className="font-mono requisition-accent font-bold">
               {existingPendingRequest.temp_request_id}
             </span>{" "}
             submitted on {new Date(existingPendingRequest.created_at).toLocaleDateString("en-IN")}{" "}
@@ -269,7 +274,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
           <div className="pt-2 flex justify-center gap-4">
             <Link
               href="/member"
-              className="px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)]"
+              className="px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)]"
             >
               GO TO MEMBER HUB
             </Link>
@@ -293,7 +298,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
             </h2>
             <p className="text-sm text-[var(--text-secondary)] max-w-lg mx-auto">
               Your temporary requisition ID is{" "}
-              <span className="font-mono text-[var(--accent-purple)] font-bold text-base">
+              <span className="font-mono requisition-accent font-bold text-base">
                 {successPayload.temp_request_id}
               </span>
               . The official PDF requisition form has been generated and downloaded to your device.
@@ -303,7 +308,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
           <div className="p-5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-card)] text-xs sm:text-sm text-[var(--text-primary)] font-mono text-left max-w-md mx-auto space-y-2">
             <div className="flex justify-between">
               <span className="text-[var(--text-muted)]">Temporary ID:</span>
-              <span className="text-[var(--accent-purple)] font-bold">{successPayload.temp_request_id}</span>
+              <span className="requisition-accent font-bold">{successPayload.temp_request_id}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[var(--text-muted)]">Final Requisition ID:</span>
@@ -325,7 +330,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
 
             <Link
               href="/member"
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)]"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)]"
             >
               TRACK IN MEMBER HUB →
             </Link>
@@ -378,9 +383,9 @@ export default function RequisitionForm({ isEmbedded = false }) {
               <div
                 className={`w-11 h-11 rounded-full flex items-center justify-center font-orbitron font-bold text-sm transition-all duration-300 ${
                   currentStep === 1
-                    ? "bg-[var(--accent-purple)] text-[var(--bg-primary)] shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
+                    ? "bg-[var(--accent-purple)] text-white shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
                     : currentStep > 1
-                    ? "bg-[var(--accent-teal)] text-[var(--bg-primary)] font-extrabold shadow-md shadow-[var(--accent-teal-glow)]"
+                    ? "bg-[var(--accent-teal)] text-white font-extrabold shadow-md shadow-[var(--accent-teal-glow)]"
                     : "bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border-card)]"
                 }`}
               >
@@ -389,7 +394,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
               <span
                 className={`text-xs sm:text-sm font-orbitron font-semibold mt-2 transition-colors ${
                   currentStep === 1
-                    ? "text-[var(--accent-purple)] font-bold"
+                    ? "requisition-accent font-bold"
                     : currentStep > 1
                     ? "text-[var(--accent-teal)]"
                     : "text-[var(--text-muted)]"
@@ -408,9 +413,9 @@ export default function RequisitionForm({ isEmbedded = false }) {
               <div
                 className={`w-11 h-11 rounded-full flex items-center justify-center font-orbitron font-bold text-sm transition-all duration-300 ${
                   currentStep === 2
-                    ? "bg-[var(--accent-purple)] text-[var(--bg-primary)] shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
+                    ? "bg-[var(--accent-purple)] text-white shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
                     : currentStep > 2
-                    ? "bg-[var(--accent-teal)] text-[var(--bg-primary)] font-extrabold shadow-md shadow-[var(--accent-teal-glow)]"
+                    ? "bg-[var(--accent-teal)] text-white font-extrabold shadow-md shadow-[var(--accent-teal-glow)]"
                     : "bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border-card)]"
                 }`}
               >
@@ -419,7 +424,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
               <span
                 className={`text-xs sm:text-sm font-orbitron font-semibold mt-2 transition-colors ${
                   currentStep === 2
-                    ? "text-[var(--accent-purple)] font-bold"
+                    ? "requisition-accent font-bold"
                     : currentStep > 2
                     ? "text-[var(--accent-teal)]"
                     : "text-[var(--text-muted)]"
@@ -438,7 +443,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
               <div
                 className={`w-11 h-11 rounded-full flex items-center justify-center font-orbitron font-bold text-sm transition-all duration-300 ${
                   currentStep === 3
-                    ? "bg-[var(--accent-purple)] text-[var(--bg-primary)] shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
+                    ? "bg-[var(--accent-purple)] text-white shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
                     : "bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border-card)]"
                 }`}
               >
@@ -446,7 +451,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
               </div>
               <span
                 className={`text-xs sm:text-sm font-orbitron font-semibold mt-2 transition-colors ${
-                  currentStep === 3 ? "text-[var(--accent-purple)] font-bold" : "text-[var(--text-muted)]"
+                  currentStep === 3 ? "requisition-accent font-bold" : "text-[var(--text-muted)]"
                 }`}
               >
                 ③ Borrow & Submit
@@ -478,7 +483,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="px-8 py-3.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron tracking-widest transition-all shadow-lg shadow-[var(--accent-purple-glow)] flex items-center gap-2 group cursor-pointer active:scale-[0.98]"
+                  className="px-8 py-3.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-widest transition-all shadow-lg shadow-[var(--accent-purple-glow)] flex items-center gap-2 group cursor-pointer active:scale-[0.98]"
                 >
                   <span>CONTINUE TO COMPONENT SELECTION</span>
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
@@ -504,6 +509,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                     onAddComponent={handleAddComponent}
                     selectedItems={selectedItems}
                     onActiveComponentChange={setActiveComponent}
+                    isAuthenticated={isAuthenticated}
                   />
 
                   <SelectedComponentsTable
@@ -524,7 +530,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
 
                   <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs sm:text-sm flex items-center justify-between font-mono">
                     <span className="text-[var(--text-secondary)]">Status:</span>
-                    <span className="text-[var(--accent-purple)] font-bold">Pending Approval</span>
+                    <span className="requisition-accent font-bold">Pending Approval</span>
                   </div>
 
                   <div className="space-y-2 text-xs sm:text-sm">
@@ -552,7 +558,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                             <span className="text-[var(--text-primary)] font-medium truncate max-w-[130px]" title={item.name}>
                               {item.name}
                             </span>
-                            <span className="text-[var(--accent-purple)] font-mono font-bold">×{item.qty}</span>
+                            <span className="requisition-accent font-mono font-bold">×{item.qty}</span>
                           </div>
                         ))}
                       </div>
@@ -582,7 +588,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                   type="button"
                   onClick={handleNextStep}
                   disabled={selectedItems.length === 0}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron tracking-widest transition-all shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer active:scale-[0.98]"
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-widest transition-all shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer active:scale-[0.98]"
                 >
                   <span>CONTINUE TO BORROW & SUBMIT</span>
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
@@ -630,7 +636,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
 
                   <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs sm:text-sm flex items-center justify-between font-mono">
                     <span className="text-[var(--text-secondary)]">Current Status:</span>
-                    <span className="text-[var(--accent-purple)] font-bold">Pending Approval</span>
+                    <span className="requisition-accent font-bold">Pending Approval</span>
                   </div>
 
                   {/* Project Name Summary */}
@@ -664,7 +670,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                           <span className="text-[var(--text-primary)] font-medium truncate max-w-[120px]" title={item.name}>
                             {item.name}
                           </span>
-                          <span className="text-[var(--accent-purple)] font-mono font-bold">×{item.qty}</span>
+                          <span className="requisition-accent font-mono font-bold">×{item.qty}</span>
                         </div>
                       ))}
                     </div>
@@ -684,7 +690,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                       </div>
                       <div className="flex justify-between pt-2 border-t border-[var(--border-card)] font-orbitron font-bold">
                         <span className="text-[var(--text-secondary)]">Total Duration:</span>
-                        <span className={formData.total_days > 0 ? "text-[var(--accent-purple)]" : "text-[var(--text-muted)]"}>
+                        <span className={formData.total_days > 0 ? "requisition-accent" : "text-[var(--text-muted)]"}>
                           {formData.total_days > 0 ? `${formData.total_days} Days` : "--"}
                         </span>
                       </div>
@@ -705,7 +711,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                               href={displayManualComponent.manual_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full text-center px-3 py-2 rounded-lg bg-[var(--accent-purple-glow)] hover:opacity-90 text-[var(--accent-purple)] border border-[var(--border-card)] font-medium transition flex items-center justify-center gap-1 text-xs"
+                              className="w-full text-center px-3 py-2 rounded-lg bg-[var(--accent-purple-glow)] hover:opacity-90 requisition-accent border border-[var(--border-card)] font-medium transition flex items-center justify-center gap-1 text-xs"
                             >
                               📄 View Manual
                             </a>
@@ -731,7 +737,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                   </div>
 
                   {/* Registered Profile Notice */}
-                  <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs text-[var(--accent-purple)] leading-normal font-mono">
+                  <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs requisition-accent leading-normal font-mono">
                     💡 Your registered profile details will automatically be included in the generated requisition.
                   </div>
 
@@ -741,11 +747,11 @@ export default function RequisitionForm({ isEmbedded = false }) {
                       type="button"
                       onClick={handleSubmit}
                       disabled={!formData.agreedToPolicies || selectedItems.length === 0 || submitting}
-                      className="w-full py-4 px-4 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                      className="w-full py-4 px-4 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                     >
                       {submitting ? (
                         <>
-                          <span className="w-4 h-4 rounded-full border-2 border-[var(--bg-primary)]/30 border-t-[var(--bg-primary)] animate-spin" />
+                          <span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
                           GENERATING...
                         </>
                       ) : (
