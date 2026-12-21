@@ -3,69 +3,78 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { createPortal } from 'react-dom';
-import { supabase } from '@/lib/supabase';
+import Image from 'next/image';
 import styles from './StudentMembers.module.css';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
+const teamData = [
+  {
+    id: 'shashwat',
+    name: 'SHASHWAT MISHRA',
+    role: 'PRESIDENT',
+    quote: '"Innovation distinguishes between a leader and a follower."',
+    bio: 'Shashwat is a visionary leader with a passion for robotics and AI. He has led multiple successful projects and is dedicated to fostering a culture of innovation within the club.',
+    interests: ['Autonomous Navigation', 'Defence Robotics', 'Artificial Intelligence in Robotics'],
+    image: '/media/SHASHWAT MISHRA.png',
+  },
+  {
+    id: 'geetha',
+    name: 'GEETHA AKSHAYA',
+    role: 'VICE PRESIDENT',
+    quote: '"Execution is everything."',
+    bio: 'Geetha Akshaya is known for her execution skills and operational excellence. She ensures that all club activities run smoothly and efficiently.',
+    interests: ['Mechanical Design', 'Kinematics', 'Rapid Prototyping'],
+    image: '/media/GEETHA AKSHAYA.png',
+  },
+  {
+    id: 'sahith',
+    name: 'VENKATA SAHITH',
+    role: 'GENERAL SECRETARY',
+    quote: '"Building impactful tech solutions and pushing technical limits."',
+    bio: 'Venkata Sahith is passionate about building impactful tech solutions, managing club operations, and driving technically innovative initiatives.',
+    interests: ['Full-stack Development', 'AI Platforms', 'Competitive Programming'],
+    image: '/media/VENKATA SAHITH.png',
+  },
+  /* Temporarily removed cards:
+  {
+    id: 'rithvik',
+    name: 'C RITHVIK BHASKAR',
+    role: 'STUDENT MENTOR',
+    quote: '"Sharing knowledge is the key to growth."',
+    bio: 'AI-focused technologist passionate about impactful innovation. Combines leadership with strong execution to deliver real-world solutions. Driven to inspire teams and shape a smarter future.',
+    interests: ['Artificial Intelligence', 'Product-Focused ML', 'Real-World Deployment', 'Innovation'],
+    image: '/media/C RITHVIK BHASKAR.png',
+  },
+  {
+    id: 'thaslim',
+    name: 'SHAIK THASLIM',
+    role: 'TREASURER',
+    quote: '"Managing resources for maximum impact."',
+    bio: 'Shaik Thaslim, an Artificial Intelligence student with experience in analytical thinking and problem-solving. As Treasurer, she ensures efficient management of resources while supporting technically driven initiatives.',
+    interests: ['Applied AI', 'Intelligent Systems', 'Data-Driven Problem Solving'],
+    image: '/media/SHAIK THASLIM.png',
+  },
+  */
+  {
+    id: 'haseeb',
+    name: 'HASEEB RAHAMAN',
+    role: 'TECH LEAD',
+    quote: '"Empowering others to achieve their best."',
+    bio: 'Haseeb is an experienced member passionate about building and innovating applications. He specializes in embedded systems, AI, and software architecture.',
+    interests: ['Embedded Systems', 'IoT', 'Software Architecture'],
+    image: '/media/HASEEB RAHAMAN.png',
+  },
+];
+
 const bgTilePath = `${basePath}/media/tile.background.PNG`;
-
-const getImageUrl = (url) => {
-  if (!url) return `${basePath}/media/placeholder.jpg`;
-  if (url.startsWith('/')) return `${basePath}${url}`;
-  return url;
-};
-
-const normalizeMember = (member) => ({
-  ...member,
-  name: member.name || 'Robotics Club Member',
-  role: member.role || 'STUDENT MEMBER',
-  quote: member.quote || '',
-  bio: member.bio || '',
-  image: getImageUrl(member.image_url),
-  interests: (member.research || '')
-    .split(',')
-    .map((interest) => interest.trim())
-    .filter(Boolean),
-});
 
 export default function StudentMembers() {
   const [selectedMember, setSelectedMember] = useState(null);
-  const [teamData, setTeamData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-
-    let isActive = true;
-    const fetchMembers = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('core_team')
-          .select('id, name, role, quote, bio, research, image_url, display_order')
-          .eq('type', 'member')
-          .order('display_order', { ascending: true })
-          .order('name', { ascending: true });
-
-        if (!isActive) return;
-
-        if (error) throw error;
-        setTeamData((data || []).map(normalizeMember));
-      } catch (error) {
-        if (!isActive) return;
-        console.error('Failed to load student members:', error);
-        setLoadError('Student member profiles are unavailable right now.');
-      } finally {
-        if (isActive) setLoading(false);
-      }
-    };
-
-    fetchMembers();
-    return () => {
-      isActive = false;
-    };
   }, []);
 
   /* Lock scroll when modal is open */
@@ -93,13 +102,7 @@ export default function StudentMembers() {
         <h2 className={styles.sectionTitle}>STUDENT MEMBERS</h2>
 
         <div className={styles.grid}>
-          {loading ? (
-            <p role="status">Loading student members...</p>
-          ) : loadError ? (
-            <p role="status">{loadError}</p>
-          ) : teamData.length === 0 ? (
-            <p>No student members have been added to the core team directory yet.</p>
-          ) : teamData.map((member) => (
+          {teamData.map((member) => (
             <div
               key={member.id}
               className={styles.devLifeCard}
@@ -110,7 +113,7 @@ export default function StudentMembers() {
                 <div className={styles.cardText}>
                   <h2 className={styles.cyberGlowText}>{member.name}</h2>
                   <h2 className={styles.purpleText}>{member.role}</h2>
-                  {member.quote && <p>&ldquo;{member.quote}&rdquo;</p>}
+                  <p>{member.quote}</p>
 
                   <button
                     className={styles.viewBtn}
@@ -148,9 +151,9 @@ export default function StudentMembers() {
 
                 {/* 3. Pop-Out Cutout */}
                 <img
-                  src={member.image}
+                  src={`${basePath}${member.image}`}
                   alt={`${member.name} Cutout`}
-                  className={`${styles.cardCutout} ${member.name.toUpperCase() === 'SHASHWAT MISHRA' ? styles.presidentCutout : ''}`}
+                  className={`${styles.cardCutout} ${member.id === 'shashwat' ? styles.presidentCutout : ''}`}
                 />
               </div>
 
@@ -185,7 +188,7 @@ export default function StudentMembers() {
                   {/* Left Side: Photo */}
                   <div className={styles.modalLeft}>
                     <img
-                      src={selectedMember.image}
+                      src={`${basePath}${selectedMember.image}`}
                       alt={selectedMember.name}
                     />
                   </div>
@@ -212,29 +215,19 @@ export default function StudentMembers() {
                     <h2 className={styles.modalName}>{selectedMember.name}</h2>
                     <h3 className={styles.modalRole}>{selectedMember.role}</h3>
 
-                    {selectedMember.quote && (
-                      <div className={styles.modalQuote}>&ldquo;{selectedMember.quote}&rdquo;</div>
-                    )}
+                    <div className={styles.modalQuote}>{selectedMember.quote}</div>
 
-                    {selectedMember.bio && (
-                      <>
-                        <h4 className={styles.modalSectionTitle}>BIO</h4>
-                        <p className={styles.modalDesc}>{selectedMember.bio}</p>
-                      </>
-                    )}
+                    <h4 className={styles.modalSectionTitle}>BIO</h4>
+                    <p className={styles.modalDesc}>{selectedMember.bio}</p>
 
-                    {selectedMember.interests.length > 0 && (
-                      <>
-                        <h4 className={styles.modalSectionTitle}>RESEARCH INTERESTS</h4>
-                        <div className={styles.modalTags}>
-                          {selectedMember.interests.map((interest, idx) => (
-                            <span key={idx} className={styles.tag}>
-                              {interest}
-                            </span>
-                          ))}
-                        </div>
-                      </>
-                    )}
+                    <h4 className={styles.modalSectionTitle}>RESEARCH INTERESTS</h4>
+                    <div className={styles.modalTags}>
+                      {selectedMember.interests.map((interest, idx) => (
+                        <span key={idx} className={styles.tag}>
+                          {interest}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </motion.div>
               </motion.div>
