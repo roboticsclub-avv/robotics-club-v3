@@ -6,7 +6,7 @@
   background-color: transparent;
   font-family: var(--font-inter), 'Rajdhani', sans-serif;
   color: var(--text-primary, #ffffff);
-  max-width: 1120px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
@@ -27,7 +27,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1.25rem;
   width: 100%;
 }
 
@@ -43,6 +43,8 @@
 .cardContent {
   display: flex;
   width: 100%;
+  min-height: 340px;
+  max-height: 380px;
   background-color: var(--bg-secondary, #0b0f19);
   border-radius: 12px;
   overflow: hidden;
@@ -52,8 +54,8 @@
 
 /* Left Photo Section */
 .cardLeft {
-  width: 35%;
-  min-width: 35%;
+  width: 32%;
+  min-width: 32%;
   background-color: #e0e2d8;
   position: relative;
   display: flex;
@@ -71,8 +73,8 @@
 
 /* Right Info Section */
 .cardRight {
-  width: 65%;
-  padding: 20px 24px;
+  width: 68%;
+  padding: 16px 18px;
   position: relative;
   color: var(--text-primary, #ffffff);
   text-align: left;
@@ -91,7 +93,7 @@
 
 .name {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 900;
   margin: 0 0 3px 0;
   letter-spacing: 1px;
@@ -103,7 +105,7 @@
   font-size: 0.7rem;
   color: var(--accent-purple, #7c3aed);
   letter-spacing: 2px;
-  margin: 0 0 14px 0;
+  margin: 0 0 10px 0;
   text-transform: uppercase;
 }
 
@@ -113,7 +115,7 @@
   font-size: 0.85rem;
   font-style: italic;
   color: var(--text-secondary, #b4bada);
-  margin-bottom: 15px;
+  margin-bottom: 10px;
   font-weight: 600;
 }
 
@@ -130,7 +132,7 @@
   color: var(--text-secondary, #949db1);
   font-size: 0.8rem;
   line-height: 1.45;
-  margin: 0 0 15px 0;
+  margin: 0 0 10px 0;
   font-weight: 600;
 }
 
@@ -151,18 +153,44 @@
 }
 
 /* Responsive adjustments */
-@media (max-width: 1200px) and (min-width: 1024px), (max-width: 640px) {
+@media (max-width: 900px) {
   .cardContent {
     flex-direction: column;
+    max-height: none;
+    min-height: 0;
   }
   .cardLeft,
   .cardRight {
     width: 100%;
   }
   .cardLeft {
-    height: 300px;
-    min-height: 300px;
+    height: clamp(280px, 82vw, 360px);
+    min-height: 0;
   }
+  .photo {
+    object-fit: contain;
+    object-position: center;
+    background-color: #e0e2d8;
+  }
+  .cardRight {
+    padding: 14px 16px 16px;
+  }
+  .name {
+    font-size: 0.95rem;
+  }
+  .desc {
+    font-size: 0.76rem;
+    margin-bottom: 10px;
+  }
+  .quote {
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 1.75rem 1rem; }
+  .tag { font-size: 0.64rem; padding: 4px 8px; }
 }
 
 :global(.theme-cosmic) .role {

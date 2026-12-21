@@ -6,7 +6,7 @@
   background-color: transparent;
   font-family: var(--font-inter), 'Rajdhani', sans-serif;
   color: var(--text-primary, #ffffff);
-  max-width: 960px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
@@ -146,8 +146,13 @@
     width: 100%;
   }
   .cardLeft {
-    height: 400px;
-    min-height: 400px;
+    height: clamp(280px, 82vw, 360px);
+    min-height: 0;
+  }
+  .photo {
+    object-fit: contain;
+    object-position: center;
+    background-color: #e0e2d8;
   }
   .cardRight {
     padding: 30px 20px;
