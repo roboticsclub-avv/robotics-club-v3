@@ -99,7 +99,7 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
 
                     {/* Category */}
                     <td className="py-3.5 px-3">
-                      <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-purple-glow)] text-[var(--accent-purple)] border border-[var(--border-card)] text-xs font-medium">
+                      <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-purple-glow)] requisition-accent border border-[var(--border-card)] text-xs font-medium">
                         {item.category || "General"}
                       </span>
                     </td>
@@ -130,7 +130,7 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
                           href={item.manual_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-[var(--accent-purple)] hover:underline flex items-center gap-1 font-medium"
+                          className="text-xs requisition-accent hover:underline flex items-center gap-1 font-medium"
                         >
                           📄 Manual
                         </a>

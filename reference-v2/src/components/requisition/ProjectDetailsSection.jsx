@@ -52,11 +52,11 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
             onChange={(e) => handleChange("project_type", e.target.value)}
             className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200"
           >
-            <option value="" disabled className="bg-[var(--bg-primary)] text-[var(--text-secondary)]">
+            <option value="" disabled className="bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
               -- Select Project Category --
             </option>
             {PROJECT_TYPES.map((type) => (
-              <option key={type} value={type} className="bg-[var(--bg-primary)] text-[var(--text-primary)]">
+              <option key={type} value={type} className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                 {type}
               </option>
             ))}

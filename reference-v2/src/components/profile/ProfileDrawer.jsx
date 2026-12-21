@@ -237,7 +237,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
         {/* Top Header Bar */}
         <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[var(--accent-purple-glow)] border border-[var(--accent-purple)]/40 flex items-center justify-center font-orbitron text-[var(--accent-purple)] font-black text-sm">
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-purple-glow)] border border-[var(--accent-purple)]/40 flex items-center justify-center font-orbitron requisition-accent font-black text-sm">
               R
             </div>
             <div>
@@ -277,7 +277,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-2xl font-black font-orbitron text-[var(--accent-purple)]">
+                    <span className="text-2xl font-black font-orbitron requisition-accent">
                       {profile.name ? profile.name[0].toUpperCase() : "R"}
                     </span>
                   )}
@@ -290,7 +290,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                   {profile.name || "Club Member"}
                 </h3>
 
-                <p className="text-xs text-[var(--accent-purple)] font-mono font-semibold truncate">
+                <p className="text-xs requisition-accent font-mono font-semibold truncate">
                   {teamName}
                 </p>
 
@@ -309,7 +309,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                 <span className="text-[9px] text-[var(--text-muted)] uppercase tracking-wider block font-bold">
                   RC MEMBER ID
                 </span>
-                <span className="text-[var(--accent-purple)] font-bold truncate block">
+                <span className="requisition-accent font-bold truncate block">
                   {rcMemberId}
                 </span>
               </div>
@@ -344,7 +344,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-1.5 rounded-xl border whitespace-nowrap transition-all ${activeTab === tab.id
-                  ? "bg-[var(--accent-purple)] text-[var(--bg-primary)] border-[var(--accent-purple)] font-bold"
+                  ? "bg-[var(--accent-purple)] text-white border-[var(--accent-purple)] font-bold"
                   : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-card)] hover:text-[var(--text-primary)]"
                   }`}
               >
@@ -487,7 +487,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                         setSelectedFile(e.target.files[0]);
                       }
                     }}
-                    className="w-full text-xs text-[var(--text-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-[var(--accent-purple-glow)] file:text-[var(--accent-purple)] hover:file:brightness-110 cursor-pointer"
+                    className="w-full text-xs text-[var(--text-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-[var(--accent-purple-glow)] file:requisition-accent hover:file:brightness-110 cursor-pointer"
                   />
                 </div>
 
@@ -508,7 +508,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="w-full py-2.5 bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all disabled:opacity-50"
+                  className="w-full py-2.5 bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all disabled:opacity-50"
                 >
                   {savingProfile ? "Saving Profile..." : "Save Profile Changes"}
                 </button>
@@ -570,7 +570,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
               <button
                 type="submit"
                 disabled={changingPassword}
-                className="w-full py-2.5 bg-[var(--accent-orange)] hover:brightness-110 text-[var(--bg-primary)] font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all disabled:opacity-50"
+                className="w-full py-2.5 bg-[var(--accent-orange)] hover:brightness-110 text-[#0f172a] font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all disabled:opacity-50"
               >
                 {changingPassword ? "Updating Password..." : "Update Password"}
               </button>

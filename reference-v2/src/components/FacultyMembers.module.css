@@ -153,3 +153,7 @@
     padding: 30px 20px;
   }
 }
+
+:global(.theme-cosmic) .role {
+  color: #DDD6FE;
+}

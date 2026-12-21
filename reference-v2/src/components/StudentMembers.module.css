@@ -2,9 +2,8 @@
 /* STUDENT MEMBERS SECTION CONTAINER         */
 /* ========================================= */
 .container {
-  padding: 4rem 2rem;
+  padding: 2.5rem 2rem 1.5rem;
   background-color: var(--bg-primary, #060913);
-  min-height: 100vh;
   font-family: var(--font-inter), 'Rajdhani', sans-serif;
   color: var(--text-primary, #ffffff);
 }
@@ -21,26 +20,53 @@
 }
 
 /* ========================================= */
-/* GRID LAYOUT (1 col mobile, 2 tab, 3 desk) */
+/* GRID LAYOUT (1 col mobile, 2x2 tab, 4 desk) */
 /* ========================================= */
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 5rem 2.5rem;
-  max-width: 1200px;
+  gap: 4rem 1.5rem;
+  max-width: 1360px;
   margin: 0 auto;
   align-items: start;
+  justify-items: center;
 }
 
 @media (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 4.5rem 2rem;
+    max-width: 840px;
   }
 }
 
 @media (min-width: 1024px) {
   .grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3rem 1.5rem;
+    max-width: 1360px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cardText {
+    top: 16px;
+    left: 14px;
+    width: 56%;
+  }
+
+  .cyberGlowText {
+    font-size: 0.84rem;
+  }
+
+  .purpleText {
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+  }
+
+  .viewBtn {
+    padding: 7px 10px;
+    font-size: 0.64rem;
   }
 }
 
@@ -198,6 +224,11 @@
   object-position: bottom center;
 }
 
+.presidentCutout {
+  object-position: 45% bottom;
+  transform: translateX(-2.5%) translateZ(5px) scale(1.11);
+}
+
 /* Static Label */
 .domainTitle {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
@@ -236,6 +267,10 @@
 .devLifeCard:hover .cardCutout {
   opacity: 1;
   transform: translateY(-25px) translateZ(80px) scale(1.1);
+}
+
+.devLifeCard:hover .presidentCutout {
+  transform: translateX(-2.5%) translateY(-25px) translateZ(80px) scale(1.22);
 }
 
 /* ========================================= */
@@ -398,4 +433,10 @@
   .cardInner {
     height: 250px;
   }
+}
+
+:global(.theme-cosmic) .purpleText,
+:global(.theme-cosmic) .domainTitle,
+:global(.theme-cosmic) .modalRole {
+  color: #DDD6FE;
 }

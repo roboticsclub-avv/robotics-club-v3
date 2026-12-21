@@ -490,3 +490,10 @@
         transform: translateY(6px);
     }
 }
+
+:global(.theme-cosmic) .heroTitleAccent {
+    background: linear-gradient(135deg, #DDD6FE, var(--accent-teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}

@@ -77,7 +77,7 @@ export default function BorrowDurationPicker({ formData, setFormData, errors }) 
           </span>
           <span
             className={`text-2xl font-bold font-orbitron ${
-              formData.total_days > 0 ? "text-[var(--accent-purple)]" : "text-[var(--text-muted)]"
+              formData.total_days > 0 ? "requisition-accent" : "text-[var(--text-muted)]"
             }`}
           >
             {formData.total_days > 0 ? `${formData.total_days} Days` : "-- Days"}

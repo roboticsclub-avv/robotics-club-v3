@@ -164,3 +164,7 @@
     min-height: 300px;
   }
 }
+
+:global(.theme-cosmic) .role {
+  color: #DDD6FE;
+}

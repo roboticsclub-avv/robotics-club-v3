@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
-export default function CascadingComponentSelector({ onAddComponent, selectedItems, onActiveComponentChange }) {
+export default function CascadingComponentSelector({ onAddComponent, selectedItems, onActiveComponentChange, isAuthenticated = true }) {
   const [categories, setCategories] = useState([]);
   const [hardwareItems, setHardwareItems] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -120,11 +121,11 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
             }}
             className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200"
           >
-            <option value="" className="bg-[var(--bg-primary)] text-[var(--text-secondary)]">
+            <option value="" className="bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
               -- All Inventory Categories ({categories.length}) --
             </option>
             {categories.map((cat) => (
-              <option key={cat.id || cat.slug} value={cat.name} className="bg-[var(--bg-primary)] text-[var(--text-primary)]">
+              <option key={cat.id || cat.slug} value={cat.name} className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                 {cat.name}
               </option>
             ))}
@@ -145,7 +146,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
             }}
             className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200 disabled:opacity-50"
           >
-            <option value="" disabled className="bg-[var(--bg-primary)] text-[var(--text-secondary)]">
+            <option value="" disabled className="bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
               {loading
                 ? "Loading Hardware Catalog..."
                 : filteredHardware.length === 0
@@ -153,13 +154,31 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                 : "-- Choose Component --"}
             </option>
             {filteredHardware.map((item) => (
-              <option key={item.id} value={item.id} className="bg-[var(--bg-primary)] text-[var(--text-primary)]">
+              <option key={item.id} value={item.id} className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                 {item.name} (Available: {item.availableQuantity ?? item.totalQuantity ?? 0})
               </option>
             ))}
           </select>
         </div>
       </div>
+
+      {!loading && hardwareItems.length === 0 && (
+        <div className="p-4 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+          <p className="text-[var(--text-secondary)]">
+            {isAuthenticated
+              ? "No hardware components are currently available in the inventory catalog."
+              : "Sign in with your Robotics Club account to load live inventory and add components."}
+          </p>
+          {!isAuthenticated && (
+            <Link
+              href="/login"
+              className="shrink-0 px-4 py-2 rounded-lg bg-[var(--accent-purple)] text-white font-semibold text-xs font-orbitron hover:brightness-110 transition text-center"
+            >
+              SIGN IN
+            </Link>
+          )}
+        </div>
+      )}
 
       {/* Selected Hardware Details Card */}
       {activeHardware && (
@@ -175,7 +194,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                     className="object-cover"
                   />
                 ) : (
-                  <div className="text-2xl text-[var(--accent-purple)] font-mono font-bold">
+                  <div className="text-2xl requisition-accent font-mono font-bold">
                     ⚙️
                   </div>
                 )}
@@ -184,7 +203,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
               <div>
                 <h4 className="text-[var(--text-primary)] font-bold text-base">{activeHardware.name}</h4>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5 font-inter">
-                  Category: <span className="text-[var(--accent-purple)] font-semibold">{activeHardware.category || "General"}</span>
+                  Category: <span className="requisition-accent font-semibold">{activeHardware.category || "General"}</span>
                 </p>
                 {activeHardware.specs && (
                   <p className="text-xs font-mono text-[var(--text-muted)] mt-1">{activeHardware.specs}</p>
@@ -200,7 +219,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                     href={activeHardware.manual_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--accent-purple-glow)] text-[var(--accent-purple)] border border-[var(--border-card)] hover:opacity-90 transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--accent-purple-glow)] requisition-accent border border-[var(--border-card)] hover:opacity-90 transition"
                   >
                     📄 View Manual
                   </a>
@@ -229,7 +248,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
 
             <div className="bg-[var(--bg-primary)] p-3 rounded-xl border border-[var(--border-card)]">
               <span className="text-[var(--text-secondary)] block text-xs">Requested</span>
-              <span className="text-[var(--accent-purple)] font-mono font-bold text-base sm:text-lg">{requestQty}</span>
+              <span className="requisition-accent font-mono font-bold text-base sm:text-lg">{requestQty}</span>
             </div>
 
             <div className="bg-[var(--bg-primary)] p-3 rounded-xl border border-[var(--border-card)]">
@@ -280,7 +299,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
               type="button"
               onClick={handleAdd}
               disabled={requestQty > availableStock - alreadyAddedQty || availableStock <= 0}
-              className="px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-[var(--bg-primary)] font-bold text-xs sm:text-sm font-orbitron tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-[var(--accent-purple-glow)] cursor-pointer active:scale-[0.98]"
+              className="px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-[var(--accent-purple-glow)] cursor-pointer active:scale-[0.98]"
             >
               + ADD COMPONENT TO REQUISITION
             </button>

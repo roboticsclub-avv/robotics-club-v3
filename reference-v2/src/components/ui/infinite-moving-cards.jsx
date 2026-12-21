@@ -20,13 +20,30 @@ export const InfiniteMovingCards = ({
 
   function addAnimation() {
     if (containerRef.current && scrollerRef.current) {
-      const scrollerContent = Array.from(scrollerRef.current.children);
+      const scroller = scrollerRef.current;
+      scroller.querySelectorAll('[data-cloned="true"]').forEach((node) => node.remove());
 
-      scrollerContent.forEach((item) => {
+      const originalItems = Array.from(scroller.children);
+      if (originalItems.length === 0) return;
+
+      const containerWidth = containerRef.current.offsetWidth || 1200;
+      let contentWidth = scroller.scrollWidth;
+      let safety = 0;
+      while (contentWidth < containerWidth && safety < 10) {
+        originalItems.forEach((item) => {
+          const clone = item.cloneNode(true);
+          clone.setAttribute("data-cloned", "true");
+          scroller.appendChild(clone);
+        });
+        contentWidth = scroller.scrollWidth;
+        safety += 1;
+      }
+
+      const baseSet = Array.from(scroller.children);
+      baseSet.forEach((item) => {
         const duplicatedItem = item.cloneNode(true);
-        if (scrollerRef.current) {
-          scrollerRef.current.appendChild(duplicatedItem);
-        }
+        duplicatedItem.setAttribute("data-cloned", "true");
+        scroller.appendChild(duplicatedItem);
       });
 
       getDirection();
@@ -98,16 +115,37 @@ export const InfiniteMovingCards = ({
           >
             <div className="flex flex-col h-full justify-between gap-4">
               <div>
-                {/* Project Header (Emoji Placeholder) */}
-                <div 
-                  className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
-                  style={{
-                    background: "var(--bg-card-hover)",
-                    border: "1px solid var(--border-subtle)"
-                  }}
-                >
-                  {project.emoji}
-                </div>
+                {/* Project Photo (with consistent placeholder for projects without photos) */}
+                {(project.image_url || project.image) ? (
+                  <div
+                    className="w-full h-44 rounded-xl overflow-hidden mb-4"
+                    style={{
+                      background: "var(--bg-card-hover)",
+                      border: "1px solid var(--border-subtle)"
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.image_url || project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="w-full h-44 rounded-xl flex flex-col items-center justify-center gap-1.5 mb-4"
+                    style={{
+                      background: "var(--bg-card-hover)",
+                      border: "1px solid var(--border-subtle)"
+                    }}
+                  >
+                    <span className="text-3xl">{project.emoji || "🤖"}</span>
+                    <span className="text-[11px] font-mono uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                      Project Showcase
+                    </span>
+                  </div>
+                )}
 
                 {/* Project Title */}
                 <h3 className="text-lg font-bold mb-2" style={{ color: "var(--text-primary)" }}>
