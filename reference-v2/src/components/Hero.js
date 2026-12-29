@@ -1,13 +1,14 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./Hero.module.css";
 import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
 import TextAnimation from "./ui/scroll-text";
 import GlitchTypewriter from "./ui/GlitchTypewriter";
 import Link from "next/link";
+import useTheme from "@/hooks/useTheme";
 
 // 1. Spline Error Boundary to catch any WebGL/GPU compilation crashes on older devices
 class SplineErrorBoundary extends React.Component {
@@ -70,6 +71,56 @@ export default function Hero({ isReady }) {
   const [hasBeenViewed, setHasBeenViewed] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
   const [splineApp, setSplineApp] = useState(null);
+  const { currentTheme } = useTheme();
+  const themeRef = useRef(currentTheme);
+
+  const applySplineTheme = useCallback((app, themeName) => {
+    if (!app) return;
+    try {
+      if (typeof app.setBackgroundColor === "function") {
+        app.setBackgroundColor("transparent");
+      }
+
+      const welcomeText =
+        app.findObjectById?.("228469a3-9b89-4fbe-8711-acb769933bc4") ||
+        app.findObjectByName?.("Text 2");
+      const clubText =
+        app.findObjectById?.("408c0c85-9778-4379-8614-dc9f347bcacb") ||
+        app.findObjectByName?.("Text");
+      const keyLight =
+        app.findObjectById?.("439da668-45ed-48c3-9283-4c42710b6a39") ||
+        app.findObjectByName?.("Point Light");
+
+      if (themeName === "theme-aurora") {
+        if (welcomeText) welcomeText.color = "#3E78AA";
+        if (clubText) clubText.color = "#1E293B";
+        if (keyLight) {
+          keyLight.color = "#FFFFFF";
+          keyLight.intensity = 5.2;
+        }
+      } else if (themeName === "theme-deepspace") {
+        if (welcomeText) welcomeText.color = "#8DB8E3";
+        if (clubText) clubText.color = "#E2E8F0";
+        if (keyLight) {
+          keyLight.color = "#DCEBFA";
+          keyLight.intensity = 8.2;
+        }
+      } else {
+        if (welcomeText) welcomeText.color = "#8DB8E3";
+        if (clubText) clubText.color = "#E6F0FA";
+        if (keyLight) {
+          keyLight.color = "#DCEBFA";
+          keyLight.intensity = 8.0;
+        }
+      }
+
+      if (typeof app.requestRender === "function") {
+        app.requestRender();
+      }
+    } catch (err) {
+      console.warn("Spline theme sync skipped:", err);
+    }
+  }, []);
 
   const applyFraming = (app) => {
     if (!app || !app._camera) return;
@@ -87,10 +138,20 @@ export default function Hero({ isReady }) {
       window._spline = app;
     }
     applyFraming(app);
-    setTimeout(() => applyFraming(app), 150);
+    applySplineTheme(app, themeRef.current);
+    setTimeout(() => {
+      applyFraming(app);
+      applySplineTheme(app, themeRef.current);
+    }, 150);
     setTimeout(() => applyFraming(app), 500);
     setTimeout(() => applyFraming(app), 1000);
   };
+
+  useEffect(() => {
+    themeRef.current = currentTheme;
+    if (!splineApp) return;
+    applySplineTheme(splineApp, currentTheme);
+  }, [splineApp, currentTheme, applySplineTheme]);
 
   useEffect(() => {
     if (!splineApp) return;
@@ -333,7 +394,8 @@ export default function Hero({ isReady }) {
                 style={{
                   transform: deviceType === "tablet" ? "scale(0.92)" : "scale(1)",
                   pointerEvents: "auto",
-                  transition: "transform 0.3s ease, opacity 0.5s ease",
+                  transition:
+                    "transform 0.3s ease, opacity 0.5s ease, background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease",
                   opacity: inView ? 1 : 0,
                 }}
               >
