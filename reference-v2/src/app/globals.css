@@ -2,67 +2,88 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== DESIGN TOKENS ===== */
+/* ===== DESIGN TOKENS — BESPOKE MULTI-THEME HARDWARE SYSTEM (ZERO PURPLE · ZERO ORANGE) ===== */
 :root {
-  /* Colors */
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #111111;
-  --bg-card: rgba(255, 255, 255, 0.03);
-  --bg-card-hover: rgba(255, 255, 255, 0.06);
+  /* Surfaces */
+  --bg-primary: #050814;
+  --bg-secondary: #0d1220;
+  --bg-card: rgba(11, 16, 29, 0.78);
+  --bg-card-hover: rgba(16, 23, 40, 0.9);
 
-  --text-primary: #f5f5f5;
-  --text-secondary: #a0a0a0;
-  --text-muted: #666666;
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b9bb4;
 
-  --accent-orange: #ff6b35;
-  --accent-purple: #7c3aed;
-  --accent-teal: #06b6d4;
-  --accent-orange-glow: rgba(255, 107, 53, 0.15);
-  --accent-purple-glow: rgba(124, 58, 237, 0.15);
-  --accent-teal-glow: rgba(6, 182, 212, 0.12);
+  /* Default Tokens (Glacier Sky Blue #8DB8E3) */
+  --accent-orange: #8DB8E3;
+  --accent-steel: #8DB8E3;
+  --accent-teal: #8DB8E3;
+  --accent-cyan: #B6D4F2;
+  --accent-volt: #8DB8E3;
+  --accent-volt-ink: #06101E;
 
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-card: rgba(255, 255, 255, 0.08);
+  --accent-orange-glow: rgba(141, 184, 227, 0.18);
+  --accent-steel-glow: rgba(141, 184, 227, 0.16);
+  --accent-teal-glow: rgba(141, 184, 227, 0.14);
+
+  --border-subtle: rgba(226, 232, 240, 0.09);
+  --border-card: rgba(141, 184, 227, 0.28);
+  --dot-grid: rgba(141, 184, 227, 0.16);
+  --keycap-shadow: rgba(141, 184, 227, 0.45);
 
   /* Spacing */
-  --section-padding: 120px 0;
-  --container-max: 1200px;
+  --section-padding: 100px 0;
+  --container-max: 1220px;
   --container-padding: 0 40px;
 
   /* Transitions */
-  --transition-fast: 0.2s ease;
-  --transition-medium: 0.4s ease;
-  --transition-slow: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 0.15s cubic-bezier(0.2, 0, 0, 1);
+  --transition-medium: 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Border Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 100px;
+  /* Border Radius — Crisp Teenage-Engineering / Nothing-OS Geometry */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 6px;
 }
 
-/* ===== THEMES ===== */
+/* ===== THEMES (EACH WITH ITS OWN TAILORED SIGNATURE ACCENT PALETTE) ===== */
 
-/* 1. Cosmic (Default Dark/Purple/Orange) */
+/* 1. COSMIC (Live Midnight Aurora Video + Electric Cosmic Blue + Sky Ice) */
+html.theme-cosmic {
+  background-color: #040712;
+}
+
 .theme-cosmic {
   --bg-primary: transparent;
-  --bg-secondary: rgba(12, 14, 24, 0.86);
-  --bg-card: rgba(10, 12, 22, 0.72);
-  --bg-card-hover: rgba(16, 19, 34, 0.84);
-  --text-primary: #FFF4DE;
-  --text-secondary: #DED3C1;
-  --text-muted: #B6ABA0;
-  --accent-orange: #ff6b35;
-  --accent-purple: #7c3aed;
-  --accent-teal: #06b6d4;
-  --accent-orange-glow: rgba(255, 107, 53, 0.15);
-  --accent-purple-glow: rgba(124, 58, 237, 0.18);
-  --accent-teal-glow: rgba(6, 182, 212, 0.12);
-  --border-subtle: rgba(255, 244, 222, 0.1);
-  --border-card: rgba(255, 244, 222, 0.14);
+  --bg-secondary: rgba(8, 14, 28, 0.84);
+  --bg-card: rgba(8, 14, 28, 0.74);
+  --bg-card-hover: rgba(13, 22, 42, 0.88);
+  --text-primary: #f8fafc;
+  --text-secondary: #d1d9e6;
+  --text-muted: #93a3b8;
+  --accent-orange: #8DB8E3;
+  --accent-steel: #8DB8E3;
+  --accent-teal: #8DB8E3;
+  --accent-cyan: #B6D4F2;
+  --accent-volt: #8DB8E3;
+  --accent-volt-ink: #06101E;
+  --accent-orange-glow: rgba(141, 184, 227, 0.18);
+  --accent-steel-glow: rgba(141, 184, 227, 0.16);
+  --accent-teal-glow: rgba(141, 184, 227, 0.14);
+  --border-subtle: rgba(141, 184, 227, 0.14);
+  --border-card: rgba(141, 184, 227, 0.28);
+  --dot-grid: rgba(141, 184, 227, 0.17);
+  --keycap-shadow: rgba(141, 184, 227, 0.48);
 }
 
-/* 2. Aurora (Cyber Light Theme) */
+/* 2. AURORA (Cyber Light Theme — Crisp Slate-White + #8DB8E3 Glacier Blue) */
+html.theme-aurora {
+  background-color: #f8fafc;
+}
+
 .theme-aurora {
   --bg-primary: #f8fafc;
   --bg-secondary: #f1f5f9;
@@ -71,37 +92,47 @@
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
-  --accent-orange: #10b981;
-  /* Aurora Emerald */
-  --accent-purple: #06b6d4;
-  /* Aurora Cyber Teal */
-  --accent-teal: #3b82f6;
-  --accent-orange-glow: rgba(16, 185, 129, 0.12);
-  --accent-purple-glow: rgba(6, 182, 212, 0.12);
-  --accent-teal-glow: rgba(59, 130, 246, 0.1);
+  --accent-orange: #8DB8E3;
+  --accent-steel: #588CC2;
+  --accent-teal: #588CC2;
+  --accent-cyan: #8DB8E3;
+  --accent-volt: #E3EFFB;
+  --accent-volt-ink: #163352;
+  --accent-orange-glow: rgba(141, 184, 227, 0.2);
+  --accent-steel-glow: rgba(141, 184, 227, 0.18);
+  --accent-teal-glow: rgba(141, 184, 227, 0.16);
   --border-subtle: rgba(15, 23, 42, 0.06);
-  --border-card: rgba(15, 23, 42, 0.08);
+  --border-card: rgba(15, 23, 42, 0.11);
+  --dot-grid: rgba(15, 23, 42, 0.09);
+  --keycap-shadow: rgba(141, 184, 227, 0.4);
 }
 
-/* 3. Deep Space (Monochrome Dark Chrome) */
+/* 3. DARK (Matte OLED Obsidian + #8DB8E3 Glacier Blue) */
+html.theme-deepspace {
+  background-color: #08090c;
+}
+
 .theme-deepspace {
-  --bg-primary: #05070a;
-  --bg-secondary: #0b0f17;
-  --bg-card: rgba(255, 255, 255, 0.01);
-  --bg-card-hover: rgba(255, 255, 255, 0.03);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #475569;
-  --accent-orange: #ffffff;
-  /* Slate White */
-  --accent-purple: #334155;
-  /* Dark Chrome */
-  --accent-teal: #475569;
-  --accent-orange-glow: rgba(255, 255, 255, 0.1);
-  --accent-purple-glow: rgba(51, 65, 85, 0.15);
-  --accent-teal-glow: rgba(71, 85, 105, 0.1);
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --border-card: rgba(255, 255, 255, 0.06);
+  --bg-primary: #08090c;
+  --bg-secondary: #0f131a;
+  --bg-card: #131822;
+  --bg-card-hover: #19202e;
+  --text-primary: #f4f6f9;
+  --text-secondary: #9ca7b8;
+  --text-muted: #697586;
+  --accent-orange: #8DB8E3;
+  --accent-steel: #8DB8E3;
+  --accent-teal: #8DB8E3;
+  --accent-cyan: #B6D4F2;
+  --accent-volt: #8DB8E3;
+  --accent-volt-ink: #06101E;
+  --accent-orange-glow: rgba(141, 184, 227, 0.16);
+  --accent-steel-glow: rgba(141, 184, 227, 0.14);
+  --accent-teal-glow: rgba(141, 184, 227, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-card: rgba(141, 184, 227, 0.26);
+  --dot-grid: rgba(141, 184, 227, 0.15);
+  --keycap-shadow: rgba(141, 184, 227, 0.45);
 }
 
 /* ===== RESET & BASE ===== */
@@ -118,7 +149,6 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Lenis smooth scrolling defaults */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -144,18 +174,21 @@ body,
 input,
 textarea,
 select {
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Explicit font utility overrides — must beat the base reset above */
 .font-orbitron,
 .font-orbitron * {
   font-family: var(--font-orbitron), sans-serif !important;
 }
 
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, monospace !important;
+}
+
 .font-inter,
 .font-inter * {
-  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
 body {
@@ -165,7 +198,7 @@ body {
   overflow-x: hidden;
 }
 
-/* ===== GRID OVERLAY (like reference) ===== */
+/* Nothing-OS / Teenage-Engineering precision dot-matrix hardware canvas */
 body::before {
   content: "";
   position: fixed;
@@ -173,40 +206,12 @@ body::before {
   left: 0;
   width: 100%;
   height: 100%;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 80px 80px;
+  background-image: radial-gradient(var(--dot-grid) 1.15px, transparent 1.15px);
+  background-size: 22px 22px;
+  opacity: 0.9;
   pointer-events: none;
   z-index: 1;
-  /* Promote to its own GPU compositing layer — prevents repaint on scroll */
-  will-change: transform;
   transform: translateZ(0);
-}
-
-body[data-theme="theme-cosmic"]::before {
-  display: none;
-}
-
-/* ===== GLOW EFFECTS — removed in V3 ===== */
-
-/* Ambient Background Orbs — color removed in V3 */
-.bg-orb-1 {
-  display: none;
-}
-
-.bg-orb-2 {
-  display: none;
-}
-
-@keyframes floatOrb {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  100% {
-    transform: translate(50px, -50px) scale(1.1);
-  }
 }
 
 a {
@@ -242,145 +247,118 @@ button {
 .section {
   padding: var(--section-padding);
   position: relative;
-  /* Isolate paint/layout per section — reduces scroll repaint cost */
   contain: layout style;
 }
 
+.section-header-editorial {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 44px;
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid var(--border-card);
+}
+
+.section-index-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-index-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--accent-orange);
+  color: #06101E;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+}
+
+.section-index-rule {
+  width: 20px;
+  height: 1.5px;
+  background: var(--border-card);
+}
+
 .section-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-orange);
-  margin-bottom: 16px;
   display: inline-block;
 }
 
 .section-title {
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-family: var(--font-orbitron), sans-serif;
+  font-size: clamp(1.85rem, 3.6vw, 2.65rem);
   font-weight: 700;
+  letter-spacing: -0.04em;
   color: var(--text-primary);
-  margin-bottom: 20px;
-  line-height: 1.2;
+  margin-bottom: 10px;
+  line-height: 1.08;
 }
 
 .section-description {
-  font-size: 1.05rem;
+  font-size: 0.96rem;
   color: var(--text-secondary);
-  max-width: 600px;
-  line-height: 1.7;
+  max-width: 580px;
+  line-height: 1.6;
 }
 
-/* ===== SCROLL ANIMATIONS ===== */
 canvas,
 spline-viewer {
   background-color: transparent !important;
   background: transparent !important;
 }
 
-.fade-in {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
-  will-change: opacity, transform;
-}
-
-.fade-in.visible {
-  opacity: 1;
-  transform: translateZ(0);
-  /* Hardware acceleration */
-}
-
-/* ===== GLASS CARD ===== */
+/* ===== TACTILE NEO-INDUSTRIAL HARDWARE CARD ===== */
 .glass-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-card);
+  border: 1.5px solid var(--border-card);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(8px);
-  /* Reduced from 12px — cheaper GPU cost */
-  -webkit-backdrop-filter: blur(8px);
-  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-medium);
-  will-change: transform;
-  transform: translateZ(0);
-  /* Promote to its own GPU layer */
+  transition: background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
   isolation: isolate;
-  /* Contain the backdrop-filter stacking context */
 }
 
-.glass-card:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(255, 255, 255, 0.12);
-  transform: translateY(-4px) translateZ(0);
+.theme-cosmic .glass-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-/* ===== SECTION DIVIDERS ===== */
+.theme-aurora .glass-card {
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+@media (hover: hover) {
+  .glass-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent-orange);
+    box-shadow: 3px 3px 0px var(--accent-orange);
+    transform: translate(-1px, -1px);
+  }
+}
+
 .section-divider {
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg,
-      transparent 0%,
-      var(--border-subtle) 20%,
-      rgba(124, 58, 237, 0.15) 50%,
-      var(--border-subtle) 80%,
-      transparent 100%);
-}
-
-/* ===== CINEMATIC SCROLL ARCHITECTURE ===== */
-.stacking-container {
-  position: relative;
-  width: 100%;
-}
-
-.stacking-wrapper {
-  position: relative;
-  width: 100%;
-  /* This creates a 70vh "track" for the section to stay pinned while the NEXT section slides up! */
-  padding-bottom: 70vh;
-}
-
-.last-wrapper {
-  padding-bottom: 0;
-}
-
-.stacking-section {
-  position: sticky;
-  /* Top is dynamically set by JS in page.js based on content height to enable natural scroll before pinning */
-  top: 0;
-  width: 100%;
-  min-height: 100vh;
-  background: #0a0a0a;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.5);
-}
-
-/* Ensure the absolute container inside can be transformed smoothly */
-.stacking-content {
-  flex: 1;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  will-change: transform, opacity, filter;
-  transform-origin: center center;
-  transition: transform 0.1s linear, opacity 0.1s linear, filter 0.1s linear;
-  /* Fast transition to smooth rAF */
-}
-
-/* Alternating backdrop solid tints for clean overlap masking */
-.section-bg-dark {
-  background: #080808;
-}
-
-.section-bg-light {
-  background: #0c0c0c;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-subtle) 20%,
+    var(--border-card) 50%,
+    var(--border-subtle) 80%,
+    transparent 100%
+  );
 }
 
 /* ===== SPLINE VIEWER OVERRIDES ===== */
 spline-viewer {
-  /* Some spline components respect this css variable */
   --spline-watermark-display: none;
 }
 
@@ -390,11 +368,22 @@ spline-viewer::part(logo) {
   visibility: hidden !important;
 }
 
-/* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
   :root {
-    --section-padding: 80px 0;
-    --container-padding: 0 20px;
+    --section-padding: 56px 0;
+    --container-padding: 0 16px;
+  }
+
+  /* Prevent iOS Safari viewport auto-zoom on form field focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  .section-header-editorial {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
   }
 }
 
@@ -410,15 +399,10 @@ spline-viewer::part(logo) {
   animation-direction: var(--animation-direction);
 }
 
-/* ===== COSMIC MODE ACCESSIBILITY & CONTRAST LAYER ===== */
-.theme-cosmic .glass-card {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
+/* ===== THEME CONTRAST HELPERS ===== */
 .theme-cosmic input::placeholder,
 .theme-cosmic textarea::placeholder {
-  color: #A89F91;
+  color: #94a3b8;
   opacity: 1;
 }
 
@@ -434,27 +418,36 @@ spline-viewer::part(logo) {
   color: var(--text-muted);
 }
 
-.theme-cosmic .text-purple-400,
-.theme-cosmic .text-purple-500,
-.theme-cosmic .text-violet-400,
-.theme-cosmic .text-violet-500 {
-  color: #DDD6FE;
-}
-
-.theme-cosmic .hover\:text-purple-300:hover,
-.theme-cosmic .hover\:text-purple-400:hover {
-  color: #FFF4DE;
-}
-
-/* Requisition accent text across all 3 themes */
 .theme-cosmic .requisition-accent {
-  color: #DDD6FE;
+  color: #8DB8E3;
 }
 .theme-aurora .requisition-accent {
-  color: var(--accent-teal);
+  color: #4B7EB3;
 }
 .theme-deepspace .requisition-accent {
-  color: var(--text-primary);
+  color: #8DB8E3;
+}
+
+/* High-contrast text legibility on #8DB8E3 fills and light/dark surfaces */
+.bg-\[var\(--accent-orange\)\],
+.theme-cosmic .bg-\[var\(--accent-steel\)\],
+.theme-deepspace .bg-\[var\(--accent-steel\)\] {
+  color: #06101E !important;
+}
+
+.theme-cosmic .section-label,
+.theme-cosmic .text-\[var\(--accent-orange\)\] {
+  color: #8DB8E3;
+}
+
+.theme-deepspace .section-label,
+.theme-deepspace .text-\[var\(--accent-orange\)\] {
+  color: #8DB8E3;
+}
+
+.theme-aurora .section-label,
+.theme-aurora .text-\[var\(--accent-orange\)\] {
+  color: #4B7EB3;
 }
 
 .theme-cosmic input[type="date"],
@@ -466,12 +459,195 @@ spline-viewer::part(logo) {
   color-scheme: light;
 }
 
-/* Aurora light-mode readability for light Tailwind text utilities */
 .theme-aurora .text-cyan-300,
-.theme-aurora .text-cyan-400 {
+.theme-aurora .text-cyan-400,
+.theme-aurora .text-sky-400 {
   color: #0369a1;
 }
 
-.theme-aurora .text-purple-400 {
-  color: #6d28d9;
+/* ===== ADMIN DASHBOARD WHITE MODE (.admin-theme-white) ===== */
+.admin-theme-white {
+  color-scheme: light;
+}
+
+/* 1. White Cards & Panels */
+.admin-theme-white .glass-card,
+.admin-theme-white [class*="bg-[#111115]"],
+.admin-theme-white [class*="bg-[#0f172a]"],
+.admin-theme-white [class*="bg-[#0c0c0e]"],
+.admin-theme-white [class*="bg-[#0a0a0a]"],
+.admin-theme-white .bg-slate-900 {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* 2. Light Form Inputs, Tables & Subtle Sub-Panels (excluding fixed modal overlays) */
+.admin-theme-white :not(.fixed):is(
+  [class*="bg-black/20"],
+  [class*="bg-black/30"],
+  [class*="bg-black/40"],
+  [class*="bg-black/50"],
+  [class*="bg-black/60"],
+  .bg-slate-950,
+  [class*="bg-slate-950/"],
+  [class*="bg-white/[0.01]"],
+  [class*="bg-white/[0.02]"],
+  [class*="bg-white/[0.03]"],
+  [class*="bg-white/[0.04]"],
+  [class*="bg-white/10"]
+) {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.admin-theme-white input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-theme-white select,
+.admin-theme-white textarea {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.admin-theme-white input[type="file"]::file-selector-button {
+  background-color: #eef5fc !important;
+  border-color: #bfd7ef !important;
+  color: #2D5C85 !important;
+}
+
+.admin-theme-white input::placeholder,
+.admin-theme-white textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* 3. Secondary Slate Buttons */
+.admin-theme-white .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+.admin-theme-white button.rounded-full.bg-slate-800 {
+  background-color: #cbd5e1 !important;
+}
+
+.admin-theme-white .hover\:bg-slate-700:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* 4. Borders & Dividers */
+.admin-theme-white [class*="border-white/"],
+.admin-theme-white .border-slate-800,
+.admin-theme-white .border-slate-700 {
+  border-color: #e2e8f0 !important;
+}
+
+.admin-theme-white [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* 5. Typography Contrast on White Surfaces (preserving white text on solid colored buttons) */
+.admin-theme-white :not(
+  .bg-cyan-600,
+  .bg-cyan-500,
+  .bg-cyan-800,
+  .bg-sky-600,
+  .bg-sky-500,
+  .bg-blue-600,
+  .bg-blue-500,
+  .bg-teal-600,
+  .bg-green-600,
+  .bg-emerald-600,
+  .bg-red-600,
+  .bg-amber-600
+):is(.text-white, .text-slate-100, .text-slate-200, .text-gray-100, .text-gray-200) {
+  color: #0f172a !important;
+}
+
+.admin-theme-white .text-gray-300,
+.admin-theme-white .text-slate-300,
+.admin-theme-white .text-gray-400,
+.admin-theme-white .text-slate-400 {
+  color: #475569 !important;
+}
+
+.admin-theme-white .text-gray-500,
+.admin-theme-white .text-slate-500,
+.admin-theme-white .text-gray-600 {
+  color: #64748b !important;
+}
+
+/* 6. Legible Accent & Status Text on White Cards */
+.admin-theme-white .text-cyan-400,
+.admin-theme-white .text-cyan-300,
+.admin-theme-white .text-sky-400,
+.admin-theme-white .text-sky-300 {
+  color: #2D5C85 !important;
+}
+
+.admin-theme-white .text-green-400,
+.admin-theme-white .text-emerald-400,
+.admin-theme-white .text-emerald-300 {
+  color: #059669 !important;
+}
+
+.admin-theme-white .text-red-400,
+.admin-theme-white .text-red-300 {
+  color: #dc2626 !important;
+}
+
+.admin-theme-white .text-amber-400,
+.admin-theme-white .text-amber-300,
+.admin-theme-white .text-yellow-400 {
+  color: #b45309 !important;
+}
+
+/* 7. Soft Action Tints & Hover-to-Solid Button Preservation */
+.admin-theme-white [class*="bg-red-950/"] {
+  background-color: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+
+.admin-theme-white [class*="bg-green-950/"] {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #059669 !important;
+}
+
+.admin-theme-white [class*="bg-yellow-950/"] {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+  color: #b45309 !important;
+}
+
+.admin-theme-white [class*="bg-cyan-950/"] {
+  background-color: #eef5fc !important;
+  border-color: #bfd7ef !important;
+  color: #2D5C85 !important;
+}
+
+.admin-theme-white .hover\:bg-red-600:hover {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+
+.admin-theme-white .hover\:bg-green-600:hover {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+}
+
+.admin-theme-white .hover\:bg-yellow-600:hover {
+  background-color: #ca8a04 !important;
+  border-color: #ca8a04 !important;
+  color: #ffffff !important;
+}
+
+.admin-theme-white .hover\:bg-cyan-600:hover {
+  background-color: #3E78AA !important;
+  border-color: #3E78AA !important;
+  color: #ffffff !important;
 }

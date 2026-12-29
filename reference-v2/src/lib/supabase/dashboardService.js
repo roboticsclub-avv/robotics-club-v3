@@ -7,14 +7,14 @@ import { supabase } from "../supabase";
 export async function fetchApplicants() {
   try {
     const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .order('createdAt', { ascending: false });
+      .from("users")
+      .select("*")
+      .order("createdAt", { ascending: false });
 
     if (error) throw error;
-    return (data || []).map(row => ({
+    return (data || []).map((row) => ({
       id: row.uid,
-      ...row
+      ...row,
     }));
   } catch (error) {
     console.error("[supabase/dashboardService] Error fetching applicants:", error);
@@ -24,65 +24,63 @@ export async function fetchApplicants() {
 
 /**
  * Generate the next sequential Member ID in the format RC-XXXX (e.g. RC-0001).
- * Scans existing user rows to find the highest sequence number.
+ * Uses atomic PostgreSQL sequence RPC when available, falling back to max scan.
  */
 export async function generateNextMemberId() {
   try {
-    const { data, error } = await supabase
-      .from('users')
-      .select('memberId');
+    const { data: rpcId, error: rpcErr } = await supabase.rpc("generate_next_rc_member_id");
+    if (!rpcErr && typeof rpcId === "string" && rpcId.startsWith("RC-")) {
+      return rpcId;
+    }
 
+    const { data, error } = await supabase.from("users").select("memberId");
     if (error) throw error;
 
     let maxSeq = 0;
-    
     (data || []).forEach((row) => {
       if (row.memberId && typeof row.memberId === "string") {
-        // Matches pattern RC-XXXX (e.g. RC-0001) or legacy RC-YY-XXXX (e.g. RC-26-0001)
-        const match = row.memberId.match(/^RC-(?:2\d-)?(\d{4})$/i) || row.memberId.match(/^RC-(\d{4})$/i);
+        const match =
+          row.memberId.match(/^RC-(?:2\d-)?(\d{4})$/i) ||
+          row.memberId.match(/^RC-(\d{4})$/i);
         if (match) {
           const seq = parseInt(match[1], 10);
-          if (seq > maxSeq) {
-            maxSeq = seq;
-          }
+          if (seq > maxSeq) maxSeq = seq;
         }
       }
     });
-    
+
     const nextSeq = maxSeq + 1;
-    const paddedSeq = String(nextSeq).padStart(4, "0");
-    return `RC-${paddedSeq}`;
+    return `RC-${String(nextSeq).padStart(4, "0")}`;
   } catch (error) {
     console.error("[supabase/dashboardService] Error generating sequential member ID:", error);
-    return `RC-0001`;
+    throw new Error("Could not generate sequential Member ID. Please verify database permissions.");
   }
 }
 
 /**
- * Update an applicant's registration status in Supabase.
+ * Update an applicant's registration status in Supabase without demoting staff roles.
  */
 export async function updateApplicantStatus(uid, status, memberId = null) {
   try {
     const updates = {
-      status: status,
-      statusUpdatedAt: new Date().toISOString()
+      status,
+      statusUpdatedAt: new Date().toISOString(),
     };
-    
-    if (status === "accepted") {
-      if (memberId) {
-        updates.memberId = memberId;
-      }
-      updates.role = "member";
-    } else if (status === "rejected") {
-      updates.role = "member";
+
+    if (status === "accepted" && memberId) {
+      updates.memberId = memberId;
     }
-    
-    const { error } = await supabase
-      .from('users')
+
+    const { data, error } = await supabase
+      .from("users")
       .update(updates)
-      .eq('uid', uid);
+      .eq("uid", uid)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Update blocked by database security policy or user not found.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error updating applicant status:", error);
@@ -95,12 +93,16 @@ export async function updateApplicantStatus(uid, status, memberId = null) {
  */
 export async function updateAdminNotes(uid, notes) {
   try {
-    const { error } = await supabase
-      .from('users')
+    const { data, error } = await supabase
+      .from("users")
       .update({ adminNotes: notes })
-      .eq('uid', uid);
+      .eq("uid", uid)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Update blocked by database security policy.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error updating admin notes:", error);
@@ -113,12 +115,16 @@ export async function updateAdminNotes(uid, notes) {
  */
 export async function updateUserRole(uid, role) {
   try {
-    const { error } = await supabase
-      .from('users')
-      .update({ role: role })
-      .eq('uid', uid);
+    const { data, error } = await supabase
+      .from("users")
+      .update({ role })
+      .eq("uid", uid)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Role update blocked by database security policy.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error updating user role:", error);
@@ -131,12 +137,16 @@ export async function updateUserRole(uid, role) {
  */
 export async function updateUserEmail(uid, newEmail) {
   try {
-    const { error } = await supabase
-      .from('users')
+    const { data, error } = await supabase
+      .from("users")
       .update({ email: newEmail.trim().toLowerCase() })
-      .eq('uid', uid);
+      .eq("uid", uid)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Email update blocked by database security policy.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error updating user email:", error);
@@ -150,12 +160,16 @@ export async function updateUserEmail(uid, newEmail) {
 export async function updateUserMemberId(uid, newMemberId) {
   try {
     const formatted = newMemberId.trim().toUpperCase();
-    const { error } = await supabase
-      .from('users')
+    const { data, error } = await supabase
+      .from("users")
       .update({ memberId: formatted })
-      .eq('uid', uid);
+      .eq("uid", uid)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Member ID update blocked by database security policy.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error updating user memberId:", error);
@@ -168,12 +182,16 @@ export async function updateUserMemberId(uid, newMemberId) {
  */
 export async function deleteUser(uid) {
   try {
-    const { error } = await supabase
-      .from('users')
+    const { data, error } = await supabase
+      .from("users")
       .delete()
-      .eq('uid', uid);
+      .eq("uid", uid)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Delete blocked by database security policy or user not found.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error deleting user profile:", error);
@@ -186,12 +204,16 @@ export async function deleteUser(uid) {
  */
 export async function deleteBulkUsers(uidsArray) {
   try {
-    const { error } = await supabase
-      .from('users')
+    const { data, error } = await supabase
+      .from("users")
       .delete()
-      .in('uid', uidsArray);
+      .in("uid", uidsArray)
+      .select("uid");
 
     if (error) throw error;
+    if (!data || data.length === 0) {
+      throw new Error("Bulk delete blocked by database security policy.");
+    }
     return true;
   } catch (error) {
     console.error("[supabase/dashboardService] Error bulk deleting users:", error);
@@ -206,9 +228,9 @@ export async function deleteBulkUsers(uidsArray) {
 export async function fetchEvents() {
   try {
     const { data, error } = await supabase
-      .from('events')
-      .select('*')
-      .order('date', { ascending: false });
+      .from("events")
+      .select("*")
+      .order("date", { ascending: false });
 
     if (error) throw error;
     return data || [];

@@ -78,6 +78,12 @@ export default function ApplicantsTab() {
       return;
     }
 
+    const sanitizeCsvCell = (value) => {
+      const str = String(value ?? "").replace(/\r?\n/g, " ").trim();
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+
     const headers = ["Member ID", "Name", "Email", "Phone", "Branch", "Year", "Section", "Interests", "Reason", "Status", "Created At", "Admin Notes"];
     const rows = recordsToExport.map(a => [
       a.memberId || "PENDING",
@@ -88,15 +94,15 @@ export default function ApplicantsTab() {
       a.year || "",
       a.section || "",
       a.interests || "",
-      (a.reason || "").replace(/"/g, '""').replace(/\n/g, " "), 
+      a.reason || "",
       a.status || "pending",
       a.createdAt || "",
-      (a.adminNotes || "").replace(/"/g, '""').replace(/\n/g, " ")
+      a.adminNotes || ""
     ]);
 
-    const csvContent = [
-      headers.join(","),
-      ...rows.map(e => e.map(val => `"${val}"`).join(","))
+    const csvContent = "\uFEFF" + [
+      headers.map(sanitizeCsvCell).join(","),
+      ...rows.map(e => e.map(sanitizeCsvCell).join(","))
     ].join("\n");
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -232,22 +238,25 @@ export default function ApplicantsTab() {
     return (nameMatch || emailMatch || branchMatch || memberIdMatch || smartIdMatch) && statusMatch;
   });
 
-  const teamStaffList = filteredApplicants.filter(a => ["admin", "technical", "ops", "data", "secretary"].includes(a.role));
-  const generalList = filteredApplicants.filter(a => !["admin", "technical", "ops", "data", "secretary"].includes(a.role));
+  const STAFF_LIST = ["admin", "technical", "ops", "data", "secretary", "media", "it"];
+  const teamStaffList = filteredApplicants.filter(a => STAFF_LIST.includes(a.role));
+  const generalList = filteredApplicants.filter(a => !STAFF_LIST.includes(a.role));
 
   // Role badge helper with tailored styling per staff assignment
   const getRoleBadge = (roleVal) => {
     const role = (roleVal || "member").toLowerCase();
     let style = "bg-gray-500/10 text-gray-400 border-gray-500/25";
-    if (role === "admin") style = "bg-purple-500/10 text-purple-400 border-purple-500/25";
+    if (role === "admin") style = "bg-sky-500/10 text-sky-400 border-sky-500/25";
     else if (role === "technical") style = "bg-blue-500/10 text-blue-400 border-blue-500/25";
-    else if (role === "ops") style = "bg-orange-500/10 text-orange-400 border-orange-500/25";
+    else if (role === "ops") style = "bg-red-500/10 text-red-400 border-red-500/25";
     else if (role === "data") style = "bg-teal-500/10 text-teal-400 border-teal-500/25";
     else if (role === "secretary") style = "bg-pink-500/10 text-pink-400 border-pink-500/25";
+    else if (role === "media") style = "bg-amber-500/10 text-amber-400 border-amber-500/25";
+    else if (role === "it") style = "bg-cyan-500/10 text-cyan-400 border-cyan-500/25";
     
     return (
       <span className={`px-1.5 py-0.5 rounded border text-[8px] font-mono font-extrabold uppercase tracking-wider ${style}`}>
-        ${role}
+        {role}
       </span>
     );
   };
@@ -749,7 +758,7 @@ export default function ApplicantsTab() {
 
       {/* Standalone Full-size Image Preview Modal */}
       {previewImageUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div 
             onClick={() => setPreviewImageUrl(null)}
             className="absolute inset-0 bg-black/90 backdrop-blur-md"
@@ -758,20 +767,17 @@ export default function ApplicantsTab() {
             <button
               onClick={() => setPreviewImageUrl(null)}
               className="absolute top-4 right-4 bg-black/60 backdrop-blur-md hover:bg-black/90 text-white p-2 rounded-full border border-white/10 transition-colors z-20"
+              aria-label="Close image preview"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={previewImageUrl}
               alt="Profile full size preview"
               className="max-w-full max-h-[70vh] object-contain"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.style.display = "none";
-                e.target.parentNode.innerHTML = `<div class="p-12 text-center text-gray-500 font-mono text-sm">Image failed to load.</div>`;
-              }}
             />
             <div className="p-4 bg-black/40 text-center text-xs font-mono text-cyan-400 w-full border-t border-white/[0.05]">
               PROFILE PHOTO FULL-SIZE PREVIEW

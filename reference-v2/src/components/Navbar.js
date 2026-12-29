@@ -8,6 +8,7 @@ import styles from "./Navbar.module.css";
 import { LiquidGlassCard } from "./ui/liquid-glass";
 import ThemeSwitcher from "./ui/ThemeSwitcher";
 import useAuth from "@/hooks/useAuth";
+import { isStaffRole } from "@/utils/constants";
 import ProfileDrawer from "@/components/profile/ProfileDrawer.jsx";
 
 const NAV_ITEMS = [
@@ -26,8 +27,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const { user, profile, isAuthenticated, isAdmin, logout } = useAuth();
 
+  const isStaff = isAdmin || isStaffRole(profile?.role);
+
   const handleNavClick = (e, href) => {
-    // If it's a hash link and we're currently on the home page
     if (href.startsWith("/#") && pathname === "/") {
       e.preventDefault();
       const targetId = href.replace("/#", "");
@@ -48,13 +50,22 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
   return (
     <>
-      <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ""}`}>
+      <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ""}`} aria-label="Main navigation">
         <LiquidGlassCard
           className={styles.navbarBacking}
           blurIntensity="xl"
@@ -69,12 +80,13 @@ export default function Navbar() {
                 <Image
                   src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/media/logo.png`}
                   alt="Robotics Club Logo"
-                  width={32}
-                  height={32}
-                  style={{ objectFit: "contain" }}
+                  width={56}
+                  height={56}
+                  className={styles.logoImg}
+                  priority
                 />
               </div>
-              Robotics Club
+              <span>Robotics Club</span>
             </Link>
 
             <div className={styles.navLinks}>
@@ -95,10 +107,9 @@ export default function Navbar() {
 
               {isAuthenticated ? (
                 <div className="flex items-center gap-2.5">
-                  {/* Portal Shortcut Button */}
-                  {isAdmin || ["admin", "technical", "ops", "data", "media", "secretary", "it"].includes(profile?.role) ? (
+                  {isStaff ? (
                     <Link href="/dashboard" className={styles.btnSecondary}>
-                      <span>🔑</span> Admin Portal
+                      Staff Portal
                     </Link>
                   ) : (
                     <Link href="/member" className={styles.btnSecondary}>
@@ -106,8 +117,8 @@ export default function Navbar() {
                     </Link>
                   )}
 
-                  {/* Rightmost Profile Button (Integrated Admin Tag & Logout Overlay Trigger) */}
                   <button
+                    type="button"
                     onClick={() => setShowProfileModal(!showProfileModal)}
                     className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-primary)] transition-all hover:scale-105 shadow-sm group"
                     title="View Profile, Settings, Logout & Hardware Status"
@@ -117,7 +128,7 @@ export default function Navbar() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={profile.photoURL} alt={profile.name || "User"} className="w-full h-full object-cover" />
                       ) : (
-                        <span>{profile?.name ? profile.name[0].toUpperCase() : "👤"}</span>
+                        <span>{profile?.name ? profile.name[0].toUpperCase() : "M"}</span>
                       )}
                     </div>
 
@@ -125,7 +136,6 @@ export default function Navbar() {
                       {profile?.name?.split(" ")[0] || "Profile"}
                     </span>
 
-                    {/* Integrated Role Tag (ADMIN / MEMBER inside Profile Button) */}
                     <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 border border-cyan-500/35 text-[var(--accent-teal)]">
                       {profile?.role || (isAdmin ? "ADMIN" : "MEMBER")}
                     </span>
@@ -133,20 +143,22 @@ export default function Navbar() {
                 </div>
               ) : (
                 <>
-                  <Link href="/login" className={styles.btnSecondary}>
-                    Login
+                  <Link href="/login?mode=general" className={styles.btnSecondary}>
+                    General Login
                   </Link>
                   <Link href="/join-us" className={styles.btnPrimary}>
-                    Join Us
+                    Create Account
                   </Link>
                 </>
               )}
             </div>
 
             <button
+              type="button"
               className={styles.hamburger}
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
             >
               <span className={styles.hamburgerLine} />
               <span className={styles.hamburgerLine} />
@@ -156,9 +168,15 @@ export default function Navbar() {
         </LiquidGlassCard>
       </nav>
 
-      {/* Mobile menu overlay */}
-      <div className={`${styles.mobileMenu} ${mobileOpen ? styles.open : ""}`}>
+      {/* Mobile menu overlay (z-index > navbar so close button is always reachable) */}
+      <div
+        className={`${styles.mobileMenu} ${mobileOpen ? styles.open : ""}`}
+        role="dialog"
+        aria-modal={mobileOpen ? "true" : undefined}
+        aria-label="Mobile navigation"
+      >
         <button
+          type="button"
           className={styles.closeBtn}
           onClick={() => setMobileOpen(false)}
           aria-label="Close menu"
@@ -177,63 +195,87 @@ export default function Navbar() {
           </Link>
         ))}
 
-        {isAuthenticated && (
-          <div className="flex flex-col items-center gap-3 pt-4 border-t border-white/10 w-full max-w-xs text-center">
-            {/* Mobile Profile Trigger Button */}
+        <div className="pt-4 pb-2 flex items-center justify-between px-2">
+          <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">Appearance</span>
+          <ThemeSwitcher />
+        </div>
+
+        {isAuthenticated ? (
+          <div className="flex flex-col gap-3 pt-4 border-t border-[var(--border-card)] w-full">
             <button
+              type="button"
               onClick={() => {
                 setMobileOpen(false);
                 setShowProfileModal(true);
               }}
-              className="w-full py-2.5 rounded-full bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[var(--text-primary)] font-semibold text-xs tracking-wide transition-all flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] px-4 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-primary)] font-semibold text-sm transition-all flex items-center justify-between"
             >
-              <div className="w-5 h-5 rounded-full overflow-hidden bg-cyan-500/20 flex items-center justify-center text-[var(--accent-teal)] font-bold text-[9px]">
-                {profile?.photoURL ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profile.photoURL} alt={profile.name || "User"} className="w-full h-full object-cover" />
-                ) : (
-                  <span>👤</span>
-                )}
-              </div>
-              <span>My Profile & Borrowed Hardware</span>
+              <span>Account &amp; Borrowed Hardware</span>
+              <span className="text-xs font-mono uppercase text-[var(--accent-steel)]">
+                {profile?.role || (isAdmin ? "ADMIN" : "MEMBER")}
+              </span>
             </button>
 
-            <span className="px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-white/[0.04] text-gray-300 border border-white/10">
-              Role: {profile?.role || (isAdmin ? "ADMIN" : "MEMBER")}
-            </span>
-
-            {isAdmin || ["admin", "technical", "ops", "data", "media", "secretary", "it"].includes(profile?.role) ? (
+            {isStaff ? (
               <Link
                 href="/dashboard"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white font-semibold text-xs tracking-wide transition-all"
+                className="w-full min-h-[46px] rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-primary)] font-semibold text-sm transition-all flex items-center justify-center"
               >
-                🔑 Admin Portal
+                Staff Portal
               </Link>
             ) : (
               <Link
                 href="/member"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white font-semibold text-xs tracking-wide transition-all"
+                className="w-full min-h-[46px] rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-primary)] font-semibold text-sm transition-all flex items-center justify-center"
               >
                 Member Hub
               </Link>
             )}
 
             <button
+              type="button"
               onClick={() => {
                 setMobileOpen(false);
                 logout();
               }}
-              className="text-xs text-red-400 font-mono py-1"
+              className="w-full min-h-[44px] rounded-lg border border-red-500/25 text-xs text-red-400 font-mono font-semibold"
             >
-              Logout ({profile?.name || user?.email?.split("@")[0]})
+              Sign Out ({profile?.name || user?.email?.split("@")[0]})
             </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5 pt-4 border-t border-[var(--border-card)] w-full">
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link
+                href="/login?mode=general"
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[46px] px-2 rounded-md bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-primary)] font-orbitron font-semibold text-xs transition-all flex items-center justify-center text-center"
+              >
+                General Login
+              </Link>
+              <Link
+                href="/login?mode=primary"
+                onClick={() => setMobileOpen(false)}
+                className="min-h-[46px] px-2 rounded-md bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-secondary)] font-orbitron font-semibold text-xs transition-all flex items-center justify-center text-center"
+              >
+                Primary / Staff
+              </Link>
+            </div>
+            <Link
+              href="/join-us"
+              onClick={() => setMobileOpen(false)}
+              className={styles.btnPrimary}
+              style={{ minHeight: "48px", display: "flex", alignItems: "center", justifyContent: "center" }}
+            >
+              Create Account (General / Primary) →
+            </Link>
           </div>
         )}
       </div>
 
-      {/* Profile Drawer (Desktop Right Drawer & Mobile Sheet) */}
+      {/* Profile Drawer */}
       <ProfileDrawer
         isOpen={showProfileModal}
         onClose={() => setShowProfileModal(false)}

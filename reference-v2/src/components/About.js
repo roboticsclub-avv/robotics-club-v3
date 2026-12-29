@@ -2,9 +2,9 @@ import styles from "./About.module.css";
 import TextAnimation from "./ui/scroll-text";
 
 const STATS = [
-    { number: "50+", label: "Members" },
-    { number: "15+", label: "Projects" },
-    { number: "3", label: "Years Active" },
+    { number: "05", label: "Research Tracks" },
+    { number: "A-609", label: "Hardware Lab" },
+    { number: "AVV", label: "Amaravati" },
 ];
 
 const FEATURES = [
@@ -81,22 +81,19 @@ export default function About() {
             <div className="container">
                 <div className={styles.aboutGrid}>
                     <div className={styles.aboutContent}>
-                        <div style={{ marginBottom: '16px' }}>
-                            <TextAnimation
-                                as="span"
-                                text="About Us"
-                                classname="section-label"
-                                direction="up"
-                            />
+                        <div className="section-index-row">
+                            <span className="section-index-num">01</span>
+                            <span className="section-index-rule" aria-hidden="true" />
+                            <span className="section-label">Disciplines</span>
                         </div>
                         <TextAnimation
                             as="h2"
-                            text="Where engineering meets creativity"
+                            text="Five active hardware tracks"
                             classname="section-title"
                             direction="down"
                         />
                         <p className="section-description">
-                            We're a community of passionate engineers, designers, and innovators working together to push the boundaries of what robots can do. From autonomous drones to AI-powered assistants, we turn ideas into reality.
+                            Members design, fabricate, and field-test physical systems across aerial, ground, marine, and biomechanical platforms under faculty mentorship at the Amaravati campus.
                         </p>
 
                         <div className={styles.stats}>

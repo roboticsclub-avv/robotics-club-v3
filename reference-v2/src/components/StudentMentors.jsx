@@ -14,7 +14,7 @@ export default function StudentMentors() {
         'Artificial Intelligence',
         'Product-Focused ML',
         'Real-World Deployment',
-        'Innovation. FORGE → Focus'
+        'Autonomous Systems'
       ]
     },
     {
@@ -27,7 +27,7 @@ export default function StudentMentors() {
         'Artificial Intelligence',
         'Product-Focused ML',
         'Real-World Deployment',
-        'Innovation. FORGE → Focus'
+        'Autonomous Systems'
       ]
     }
   ];
@@ -53,8 +53,6 @@ export default function StudentMentors() {
 
             {/* Right Info Section */}
             <div className={styles.cardRight}>
-              <div className={styles.watermark}>R</div>
-              
               <h3 className={styles.name}>{mentor.name}</h3>
               <p className={styles.role}>{mentor.role}</p>
 

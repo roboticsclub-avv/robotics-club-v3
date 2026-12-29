@@ -7,6 +7,7 @@ import { validateRecruitmentField } from "@/schemas/user.schema";
 import FormProgress from "./FormProgress";
 import SuccessScreen from "./SuccessScreen";
 import Link from "next/link";
+import ThemeSwitcher from "@/components/ui/ThemeSwitcher";
 
 const DRAFT_KEY = "robotics_recruitment_draft";
 const TOTAL_STEPS = 9;
@@ -67,8 +68,19 @@ export default function JoinForm() {
 
   const inputRef = useRef(null);
 
-  // 1. Load Draft from LocalStorage on mount
+  // 1. Load Draft from LocalStorage + check ?tier=general|primary URL query on mount
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tier = params.get("tier");
+      if (tier === "general") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFlowMode("requisition");
+      } else if (tier === "primary") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFlowMode("recruitment");
+      }
+    }
     const savedDraft = localStorage.getItem(DRAFT_KEY);
     if (savedDraft) {
       try {
@@ -221,13 +233,21 @@ export default function JoinForm() {
     }
   };
 
-  // Checks for registered duplicate emails
+  // Checks for registered duplicate emails (uses SECURITY DEFINER RPC when available)
   const checkDuplicateEmail = async (emailToCheck) => {
+    const normalized = emailToCheck.trim().toLowerCase();
     try {
+      const { data: rpcExists, error: rpcErr } = await supabase.rpc("check_email_registered", {
+        p_email: normalized,
+      });
+      if (!rpcErr && typeof rpcExists === "boolean") {
+        return rpcExists;
+      }
+
       const { data, error } = await supabase
-        .from('users')
-        .select('uid')
-        .eq('email', emailToCheck.trim().toLowerCase())
+        .from("users")
+        .select("uid")
+        .eq("email", normalized)
         .maybeSingle();
       if (error) throw error;
       return !!data;
@@ -252,6 +272,10 @@ export default function JoinForm() {
       case 2:
         validationField = "email";
         validationValue = formData.email;
+        if (formData.email && !/@(?:[a-z0-9-]+\.)*amrita\.edu$/i.test(formData.email.trim())) {
+          setErrorMsg("Please enter your official Amrita college email address (@*.amrita.edu).");
+          return;
+        }
         break;
       case 3:
         validationField = "password";
@@ -324,14 +348,9 @@ export default function JoinForm() {
     let uploadedPhotoUrl = "";
 
     try {
-      // Check if email already exists in users profile database to prevent silent Supabase Auth block
-      const { data: existingUser, error: checkError } = await supabase
-        .from('users')
-        .select('uid')
-        .eq('email', formData.email.trim().toLowerCase())
-        .maybeSingle();
-
-      if (existingUser) {
+      // Check if email already exists
+      const alreadyExists = await checkDuplicateEmail(formData.email);
+      if (alreadyExists) {
         throw new Error("This email is already registered. Please log in directly.");
       }
 
@@ -453,10 +472,8 @@ export default function JoinForm() {
 
   const validateCollegeEmail = (emailStr) => {
     const trimmed = emailStr.trim().toLowerCase();
-    // Validate format: av.[department].[year/seq/branch]@*.amrita.edu
-    // Examples: av.sc.u4aie23002@av.students.amrita.edu
-    const regex = /^av\.[a-z]{2}\.u4[a-z]{3,4}\d{5}@(?:[a-z0-9.]*\.)?amrita\.edu$/i;
-    return regex.test(trimmed);
+    // Accept any official Amrita institutional domain (@*.amrita.edu)
+    return /@(?:[a-z0-9-]+\.)*amrita\.edu$/i.test(trimmed);
   };
 
   const handleReqSubmit = async (e) => {
@@ -470,7 +487,7 @@ export default function JoinForm() {
 
     if (!validateCollegeEmail(reqFormData.email)) {
       setErrorMsg(
-        "Invalid college email format. Must follow standard college pattern, e.g. av.sc.u4aie23002@av.students.amrita.edu"
+        "Please enter your official Amrita college email address (@*.amrita.edu)."
       );
       return;
     }
@@ -487,14 +504,9 @@ export default function JoinForm() {
 
     setReqSubmitting(true);
     try {
-      // Check if email already exists in users profile database to prevent silent Supabase Auth block
-      const { data: existingUser, error: checkError } = await supabase
-        .from('users')
-        .select('uid')
-        .eq('email', reqFormData.email.trim().toLowerCase())
-        .maybeSingle();
-
-      if (existingUser) {
+      // Check if email already exists
+      const reqAlreadyExists = await checkDuplicateEmail(reqFormData.email);
+      if (reqAlreadyExists) {
         throw new Error("This email is already registered. Please log in directly.");
       }
 
@@ -537,7 +549,7 @@ export default function JoinForm() {
         joiningYear = "20" + rollPart.substring(5, 7); // e.g. 23 -> 2023
       }
 
-      // Save payload to database directly
+      // Save General Member payload to database directly
       const finalPayload = {
         uid: user.id,
         email: reqFormData.email.trim().toLowerCase(),
@@ -546,11 +558,11 @@ export default function JoinForm() {
         branch: branchName,
         year: joiningYear,
         section: "A",
-        interests: "Hardware Requisition Access",
-        reason: "Accessing the lab hardware stocks.",
+        interests: "General Member",
+        reason: "General Member registration for lab & club access.",
         role: "member",
-        status: "accepted", // Auto-accepted for student requisitions!
-        memberId: "STUDENT",
+        status: "accepted", // Auto-accepted for General Members!
+        memberId: "GENERAL",
         createdAt: new Date().toISOString()
       };
 
@@ -666,88 +678,177 @@ export default function JoinForm() {
   };
 
   const selectionScreenJSX = (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-6 relative overflow-hidden font-inter">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-purple-600/5 filter blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-cyan-600/5 filter blur-[100px] pointer-events-none" />
-
-      <div className="max-w-4xl w-full relative z-10 text-center space-y-12">
-        <div>
-          <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest bg-cyan-500/5 border border-cyan-500/20 px-3.5 py-1 rounded-full">
-            AMRITA ROBOTICS CLUB
-          </span>
-          <h1 className="text-4xl md:text-5xl font-black font-orbitron mt-6 tracking-wider text-white">
-            JOIN OUR ECOSYSTEM
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex items-center justify-center p-4 sm:p-6 py-10 relative overflow-hidden font-inter">
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeSwitcher />
+      </div>
+      <div className="max-w-4xl w-full relative z-10 space-y-7 sm:space-y-9">
+        <div className="text-center space-y-3">
+          <div className="inline-flex items-center gap-2 flex-wrap justify-center">
+            <span className="text-[11px] font-mono text-[var(--text-primary)] uppercase tracking-widest bg-[var(--bg-card)] border-[1.5px] border-[var(--border-card)] px-3 py-1 rounded font-bold">
+              AVV · LAB A-609
+            </span>
+            <span
+              className="text-[11px] font-mono uppercase tracking-widest px-3 py-1 rounded font-extrabold border-[1.5px]"
+              style={{
+                background: "var(--accent-volt)",
+                color: "var(--accent-volt-ink)",
+                borderColor: "var(--accent-volt-ink)",
+              }}
+            >
+              CREATE ACCOUNT
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-orbitron tracking-tight text-[var(--text-primary)]">
+            Choose Membership Tier
           </h1>
-          <p className="text-sm text-gray-400 mt-3 max-w-md mx-auto leading-relaxed">
-            Select the path that matches your requirements.
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+            Register as a <strong className="text-[var(--text-primary)]">General Member</strong> for instant login and lab equipment access, or apply as a <strong className="text-[var(--text-primary)]">Primary Member</strong> to join the R&amp;D roster.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          {/* TIER 01: GENERAL MEMBER */}
+          <div
             onClick={() => { setErrorMsg(""); setFlowMode("requisition"); }}
-            className="glass-card p-8 rounded-3xl border border-white/[0.05] hover:border-cyan-500/30 transition-all text-left flex flex-col justify-between hover:scale-[1.02] cursor-pointer group"
+            className="p-6 sm:p-8 rounded-lg bg-[var(--bg-card)] border-[1.5px] border-[var(--border-card)] hover:border-[var(--accent-orange)] transition-all text-left flex flex-col justify-between cursor-pointer group shadow-[4px_4px_0px_var(--border-card)] hover:shadow-[4px_4px_0px_var(--accent-orange)]"
           >
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-6 group-hover:scale-110 transition-transform">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-[var(--bg-secondary)] border border-[var(--border-card)] text-[var(--text-primary)]">
+                  TIER 01 · INSTANT ACCESS
+                </span>
+                <span className="text-xs font-mono font-bold text-[var(--accent-teal)]">
+                  AUTO-ACTIVE
+                </span>
               </div>
-              <h2 className="text-xl font-bold font-orbitron text-white tracking-wide">
-                Hardware Requisition
+
+              <h2 className="text-2xl font-bold font-orbitron text-[var(--text-primary)] tracking-tight">
+                General Member
               </h2>
-              <p className="text-xs text-gray-400 mt-2 font-mono uppercase tracking-widest">
-                Student Account
+              <p className="text-xs text-[var(--text-muted)] mt-1 font-mono uppercase tracking-wider font-semibold">
+                Campus Student Account
               </p>
-              <ul className="text-sm text-gray-400 mt-6 space-y-3 font-inter">
-                <li className="flex items-center gap-2">
-                  <span className="text-cyan-400">✓</span> Borrow microcontrollers, sensors, & parts
+
+              <ul className="text-sm text-[var(--text-secondary)] mt-5 space-y-2.5 font-inter">
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--accent-teal)] font-mono font-bold">01</span>
+                  <span>Instant General Member Login with official <code className="font-mono text-xs">@*.amrita.edu</code> email</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-cyan-400">✓</span> Real-time borrowed history log
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--accent-teal)] font-mono font-bold">02</span>
+                  <span>Borrow microcontrollers, sensors &amp; hardware from Lab A-609</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-cyan-400">✓</span> Requires college email verification
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--accent-teal)] font-mono font-bold">03</span>
+                  <span>Access open workshops, events &amp; requisition PDF tracking</span>
                 </li>
               </ul>
             </div>
-            <button className="w-full mt-8 py-3 bg-cyan-950/40 hover:bg-cyan-600 text-cyan-400 hover:text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all border border-cyan-500/20">
-              CREATE ACCOUNT →
-            </button>
+
+            <div className="mt-7 space-y-3">
+              <button
+                type="button"
+                className="w-full min-h-[48px] py-3 px-4 bg-[var(--bg-secondary)] group-hover:bg-[var(--accent-orange)] text-[var(--text-primary)] group-hover:text-white font-orbitron font-bold text-xs rounded-md tracking-wider transition-colors border-[1.5px] border-[var(--border-card)]"
+              >
+                Create General Member Account →
+              </button>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="text-center pt-1"
+              >
+                <Link
+                  href="/login?mode=general"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--accent-orange)] hover:underline"
+                >
+                  Already registered? General Member Login ↗
+                </Link>
+              </div>
+            </div>
           </div>
 
-          <div 
+          {/* TIER 02: PRIMARY MEMBER (Replaces Join the Core) */}
+          <div
             onClick={() => { setErrorMsg(""); setFlowMode("recruitment"); }}
-            className="glass-card p-8 rounded-3xl border border-white/[0.05] hover:border-purple-500/30 transition-all text-left flex flex-col justify-between hover:scale-[1.02] cursor-pointer group"
+            className="p-6 sm:p-8 rounded-lg bg-[var(--bg-card)] border-[1.5px] border-[var(--border-card)] hover:border-[var(--accent-orange)] transition-all text-left flex flex-col justify-between cursor-pointer group shadow-[4px_4px_0px_var(--border-card)] hover:shadow-[4px_4px_0px_var(--accent-orange)]"
           >
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-6 group-hover:scale-110 transition-transform">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-[var(--accent-orange)] text-white">
+                  TIER 02 · R&amp;D ROSTER
+                </span>
+                <span className="text-xs font-mono font-bold text-[var(--accent-orange)]">
+                  LEAD REVIEW
+                </span>
               </div>
-              <h2 className="text-xl font-bold font-orbitron text-white tracking-wide">
-                Join the Core Team
+
+              <h2 className="text-2xl font-bold font-orbitron text-[var(--text-primary)] tracking-tight">
+                Primary Member
               </h2>
-              <p className="text-xs text-purple-400 mt-2 font-mono uppercase tracking-widest">
-                Official Recruitment
+              <p className="text-xs text-[var(--text-muted)] mt-1 font-mono uppercase tracking-wider font-semibold">
+                Active Lab Engineering Roster
               </p>
-              <ul className="text-sm text-gray-400 mt-6 space-y-3 font-inter">
-                <li className="flex items-center gap-2">
-                  <span className="text-purple-400">✓</span> Build state-of-the-art club projects
+
+              <ul className="text-sm text-[var(--text-secondary)] mt-5 space-y-2.5 font-inter">
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--accent-orange)] font-mono font-bold">01</span>
+                  <span>Build on aerial, ground, marine, and prosthetic R&amp;D tracks</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-purple-400">✓</span> National & international competitions
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--accent-orange)] font-mono font-bold">02</span>
+                  <span>Represent AVV Amaravati in national robotics competitions</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-purple-400">✓</span> Structured multi-step application
+                <li className="flex items-start gap-2.5">
+                  <span className="text-[var(--accent-orange)] font-mono font-bold">03</span>
+                  <span>Profile &amp; track application reviewed by faculty &amp; team leads</span>
                 </li>
               </ul>
             </div>
-            <button className="w-full mt-8 py-3 bg-purple-950/40 hover:bg-purple-600 text-purple-400 hover:text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all border border-purple-500/20">
-              START APPLICATION →
-            </button>
+
+            <div className="mt-7 space-y-3">
+              <button
+                type="button"
+                className="w-full min-h-[48px] py-3 px-4 bg-[var(--accent-orange)] hover:brightness-105 text-white font-orbitron font-bold text-xs rounded-md tracking-wider transition-all border-[1.5px] border-[var(--text-primary)] shadow-[2px_2px_0px_var(--text-primary)]"
+              >
+                Apply as Primary Member →
+              </button>
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="text-center pt-1"
+              >
+                <Link
+                  href="/login?mode=primary"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
+                >
+                  Approved Primary Member? Sign In ↗
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Dedicated Quick Login Bar */}
+        <div className="p-4 rounded-lg bg-[var(--bg-secondary)] border-[1.5px] border-[var(--border-card)] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-xs font-mono text-[var(--text-secondary)]">
+            <Link href="/" className="min-h-[36px] inline-flex items-center font-bold text-[var(--text-primary)] hover:text-[var(--accent-orange)] transition-colors">
+              ← Home
+            </Link>
+            <span className="text-[var(--text-muted)]">|</span>
+            <span>Existing member? Choose login portal:</span>
+          </div>
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <Link
+              href="/login?mode=general"
+              className="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-md bg-[var(--bg-card)] hover:border-[var(--accent-orange)] border-[1.5px] border-[var(--border-card)] text-[var(--text-primary)] font-orbitron font-bold text-xs flex items-center justify-center transition-colors"
+            >
+              General Member Login
+            </Link>
+            <Link
+              href="/login?mode=primary"
+              className="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-md bg-[var(--bg-card)] hover:border-[var(--accent-orange)] border-[1.5px] border-[var(--border-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-orbitron font-semibold text-xs flex items-center justify-center transition-colors"
+            >
+              Primary / Staff
+            </Link>
           </div>
         </div>
       </div>
@@ -755,37 +856,35 @@ export default function JoinForm() {
   );
 
   const otpVerifyJSX = (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-6 relative overflow-hidden font-inter">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-cyan-600/5 filter blur-[100px] pointer-events-none" />
-      
-      <div className="max-w-md w-full relative z-10 glass-card border border-white/[0.05] p-8 rounded-3xl space-y-6 shadow-2xl">
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex items-center justify-center p-6 relative overflow-hidden font-inter">
+      <div className="max-w-md w-full relative z-10 bg-[var(--bg-card)] border border-[var(--border-card)] p-8 rounded-2xl space-y-6 shadow-xl">
         <div className="text-center">
-          <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest bg-cyan-500/5 border border-cyan-500/20 px-3 py-1 rounded-full">
-            EMAIL VERIFICATION
+          <span className="text-[10px] font-mono text-[var(--accent-steel)] uppercase tracking-widest bg-[var(--accent-steel-glow)] border border-[var(--border-card)] px-3 py-1 rounded-md">
+            Email Verification
           </span>
-          <h2 className="text-2xl font-bold font-orbitron text-white mt-4 uppercase tracking-wider">
-            Enter OTP Code
+          <h2 className="text-2xl font-bold font-orbitron text-[var(--text-primary)] mt-4 tracking-wide">
+            Enter Verification Code
           </h2>
-          <p className="text-xs text-gray-500 mt-1">
-            We sent an 8-digit code to <strong className="text-gray-300 font-mono">{targetEmail}</strong>.
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
+            Enter the 8-digit code sent to <strong className="text-[var(--text-primary)] font-mono">{targetEmail}</strong>.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs font-mono text-center">
+          <div className="p-3 bg-red-500/10 border border-red-500/25 rounded-lg text-red-500 text-xs font-mono text-center">
             {errorMsg}
           </div>
         )}
 
         {submittingMsg && (
-          <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-cyan-400 text-xs font-mono text-center">
+          <div className="p-3 bg-[var(--accent-steel-glow)] border border-[var(--border-card)] rounded-lg text-[var(--accent-steel)] text-xs font-mono text-center">
             {submittingMsg}
           </div>
         )}
 
         <form onSubmit={handleOtpVerify} className="space-y-6">
           <div>
-            <label className="block text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-2 text-center">
+            <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-2 text-center">
               8-Digit Code
             </label>
             <input
@@ -794,8 +893,8 @@ export default function JoinForm() {
               required
               placeholder="00000000"
               value={otpToken}
-              onChange={(e) => setOtpToken(e.target.value.replace(/\D/g, ''))}
-              className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-xl font-mono text-center tracking-[0.6em] pl-[0.8em] text-white focus:outline-none focus:border-cyan-500 placeholder:opacity-20"
+              onChange={(e) => setOtpToken(e.target.value.replace(/\D/g, ""))}
+              className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-4 py-3 text-xl font-mono text-center tracking-[0.6em] pl-[0.8em] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
             />
           </div>
 
@@ -803,17 +902,27 @@ export default function JoinForm() {
             <button
               type="button"
               onClick={() => { setErrorMsg(""); setShowOtpVerify(false); }}
-              className="flex-1 py-2.5 bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 text-gray-300 font-orbitron text-xs rounded-xl transition-all"
+              className="flex-1 py-2.5 bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-secondary)] font-orbitron text-xs rounded-lg transition-all"
             >
               CANCEL
             </button>
             <button
               type="submit"
               disabled={otpVerifying}
-              className="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-colors shadow-[0_0_15px_rgba(6,182,212,0.2)] disabled:opacity-50"
+              className="flex-1 py-2.5 bg-[var(--accent-orange)] hover:brightness-105 text-white font-orbitron font-semibold text-xs rounded-lg tracking-wider transition-all disabled:opacity-50"
             >
               {otpVerifying ? "VERIFYING..." : "VERIFY CODE"}
             </button>
+          </div>
+          <div className="text-center pt-2 text-xs font-mono text-[var(--text-secondary)]">
+            Already registered?{" "}
+            <Link href="/login?mode=general" className="text-[var(--accent-orange)] hover:underline font-bold">
+              General Member Login
+            </Link>
+            {" · "}
+            <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
+              Home
+            </Link>
           </div>
         </form>
 
@@ -821,7 +930,7 @@ export default function JoinForm() {
           <button
             type="button"
             onClick={handleResendOtp}
-            className="text-xs text-cyan-400 hover:text-cyan-300 font-mono underline transition-colors"
+            className="text-xs text-[var(--accent-steel)] hover:underline font-mono transition-colors"
           >
             Didn&apos;t receive code? Resend OTP
           </button>
@@ -835,60 +944,61 @@ export default function JoinForm() {
   }
 
   const reqSuccessScreenJSX = (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-6 relative overflow-hidden font-inter">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-cyan-600/5 filter blur-[100px] pointer-events-none" />
-      <div className="relative z-10 flex flex-col items-center text-center p-8 max-w-md w-full mx-auto glass-card border border-white/[0.05] rounded-3xl">
-        <div className="w-20 h-20 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-6 shadow-[0_0_30px_rgba(16,185,129,0.15)]">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-10 h-10">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-inter">
+      <div className="relative z-10 flex flex-col items-center text-center p-7 sm:p-8 max-w-md w-full mx-auto bg-[var(--bg-card)] border-[1.5px] border-[var(--border-card)] rounded-lg shadow-[4px_4px_0px_var(--border-card)]">
+        <div className="w-14 h-14 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 mb-5">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-7 h-7">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-widest bg-emerald-500/5 border border-emerald-500/20 px-3 py-1 rounded-full mb-4">
-          REGISTRATION COMPLETE
+        <span className="text-[10px] font-mono text-emerald-500 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded mb-4 font-bold">
+          General Member Active
         </span>
-        <h2 className="text-2xl font-bold font-orbitron text-white tracking-wide mb-3 animate-pulse">
-          ACCOUNT ACTIVE
+        <h2 className="text-2xl font-bold font-orbitron text-[var(--text-primary)] tracking-tight mb-3">
+          General Account Ready
         </h2>
-        <p className="text-sm text-gray-400 leading-relaxed mb-8 max-w-xs font-inter">
-          Your hardware requisition student account is fully active. You can now proceed to log in to request resources.
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-7 max-w-xs font-inter">
+          Your General Member account is active. Sign in now via General Member Login to reserve lab components and access the Member Hub.
         </p>
         <button
-          onClick={() => router.push("/login")}
-          className="w-full max-w-xs py-3.5 bg-cyan-600 hover:bg-cyan-500 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-colors shadow-[0_0_15px_rgba(6,182,212,0.2)]"
+          type="button"
+          onClick={() => router.push("/login?mode=general")}
+          className="w-full max-w-xs min-h-[46px] py-3 bg-[var(--accent-orange)] hover:brightness-105 text-white font-orbitron font-bold text-xs rounded-md tracking-wider transition-all border-[1.5px] border-[var(--text-primary)] shadow-[2px_2px_0px_var(--text-primary)]"
         >
-          PROCEED TO LOGIN
+          General Member Login →
         </button>
       </div>
     </div>
   );
 
   const requisitionFormJSX = (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-6 relative overflow-hidden font-inter">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-cyan-600/5 filter blur-[100px] pointer-events-none" />
-      
-      <div className="max-w-md w-full relative z-10 glass-card border border-white/[0.05] p-8 rounded-3xl space-y-6 shadow-2xl">
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-inter">
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeSwitcher />
+      </div>
+      <div className="max-w-md w-full relative z-10 bg-[var(--bg-card)] border-[1.5px] border-[var(--border-card)] p-6 sm:p-8 rounded-lg space-y-6 shadow-[4px_4px_0px_var(--border-card)]">
         <div className="text-center">
-          <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest bg-cyan-500/5 border border-cyan-500/20 px-3 py-1 rounded-full">
-            REQUISITION REGISTRATION
+          <span className="text-[10px] font-mono text-[var(--accent-orange)] uppercase tracking-widest bg-[var(--accent-orange-glow)] border border-[var(--border-card)] px-3 py-1 rounded font-bold">
+            Tier 01 · General Membership
           </span>
-          <h2 className="text-2xl font-bold font-orbitron text-white mt-4 uppercase tracking-wider">
-            Create Account
+          <h2 className="text-2xl font-bold font-orbitron text-[var(--text-primary)] mt-4 tracking-tight">
+            Create General Account
           </h2>
-          <p className="text-xs text-gray-500 mt-1">
-            Specify credentials to access student requisition portal.
+          <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+            Register with your institutional <code className="font-mono">@*.amrita.edu</code> email for instant General Member login and lab access.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs font-mono text-center">
+          <div className="p-3 bg-red-500/10 border border-red-500/25 rounded-lg text-red-500 text-xs font-mono text-center">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleReqSubmit} className="space-y-4">
           <div>
-            <label className="block text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-1.5">
-              Full Name
+            <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-1.5 font-semibold">
+              Full Name *
             </label>
             <input
               type="text"
@@ -896,60 +1006,61 @@ export default function JoinForm() {
               placeholder="Your Full Name"
               value={reqFormData.name}
               onChange={(e) => setReqFormData({ ...reqFormData, name: e.target.value })}
-              className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 font-inter"
+              className="w-full min-h-[46px] bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] font-inter"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-1.5">
-              College Email
+            <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-1.5 font-semibold">
+              College Email *
             </label>
             <input
               type="email"
               required
-              placeholder="e.g. av.sc.u4aie23002@av.students.amrita.edu"
+              placeholder="av.sc.u4aie24001@av.students.amrita.edu"
               value={reqFormData.email}
               onChange={(e) => setReqFormData({ ...reqFormData, email: e.target.value })}
-              className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 font-mono"
+              className="w-full min-h-[46px] bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-1.5">
-              Phone / WhatsApp Number
+            <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-1.5 font-semibold">
+              Phone / WhatsApp Number *
             </label>
             <input
               type="tel"
               required
-              placeholder="e.g. 9876543210"
+              placeholder="9876543210"
               value={reqFormData.phone}
               onChange={(e) => setReqFormData({ ...reqFormData, phone: e.target.value })}
-              className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500 font-mono"
+              className="w-full min-h-[46px] bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] font-mono"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-1.5">
-              Password
+            <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-1.5 font-semibold">
+              Password *
             </label>
             <div className="relative">
               <input
                 type={showReqPassword ? "text" : "password"}
                 required
+                minLength={6}
                 placeholder="Min 6 characters"
                 value={reqFormData.password}
                 onChange={(e) => setReqFormData({ ...reqFormData, password: e.target.value })}
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 pr-10 text-sm text-white focus:outline-none focus:border-cyan-500 font-mono"
+                className="w-full min-h-[46px] bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 pr-12 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowReqPassword(!showReqPassword)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-white transition-colors focus:outline-none"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors focus:outline-none"
                 title={showReqPassword ? "Hide password" : "Show password"}
               >
                 {showReqPassword ? (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21fM3 3l18 18" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21M3 3l18 18" />
                   </svg>
                 ) : (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -962,27 +1073,28 @@ export default function JoinForm() {
           </div>
 
           <div>
-            <label className="block text-[10px] font-mono text-gray-500 uppercase tracking-widest mb-1.5">
-              Confirm Password
+            <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-1.5 font-semibold">
+              Confirm Password *
             </label>
             <div className="relative">
               <input
                 type={showReqConfirmPassword ? "text" : "password"}
                 required
+                minLength={6}
                 placeholder="Re-enter password"
                 value={reqFormData.confirmPassword}
                 onChange={(e) => setReqFormData({ ...reqFormData, confirmPassword: e.target.value })}
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 pr-10 text-sm text-white focus:outline-none focus:border-cyan-500 font-mono"
+                className="w-full min-h-[46px] bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 pr-12 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowReqConfirmPassword(!showReqConfirmPassword)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-gray-400 hover:text-white transition-colors focus:outline-none"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors focus:outline-none"
                 title={showReqConfirmPassword ? "Hide password" : "Show password"}
               >
                 {showReqConfirmPassword ? (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21fM3 3l18 18" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21M3 3l18 18" />
                   </svg>
                 ) : (
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -998,17 +1110,27 @@ export default function JoinForm() {
             <button
               type="button"
               onClick={() => { setErrorMsg(""); setFlowMode(null); }}
-              className="flex-1 py-2.5 bg-white/[0.02] hover:bg-white/[0.06] border border-white/5 text-gray-300 font-orbitron text-xs rounded-xl transition-all"
+              className="flex-1 min-h-[46px] py-3 bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-card)] text-[var(--text-secondary)] font-orbitron text-xs rounded-lg transition-all"
             >
-              ← BACK
+              ← Back
             </button>
             <button
               type="submit"
               disabled={reqSubmitting}
-              className="flex-1 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-colors shadow-[0_0_15px_rgba(6,182,212,0.2)] disabled:opacity-50"
+              className="flex-1 min-h-[46px] py-3 bg-[var(--accent-orange)] hover:brightness-105 text-white font-orbitron font-semibold text-xs rounded-lg tracking-wider transition-all disabled:opacity-50"
             >
-              {reqSubmitting ? "CREATING..." : "REGISTER"}
+              {reqSubmitting ? "Creating..." : "Register"}
             </button>
+          </div>
+          <div className="text-center pt-2 text-xs font-mono text-[var(--text-secondary)]">
+            Already registered?{" "}
+            <Link href="/login?mode=general" className="text-[var(--accent-orange)] hover:underline font-bold">
+              General Member Login
+            </Link>
+            {" · "}
+            <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">
+              Home
+            </Link>
           </div>
         </form>
       </div>
@@ -1044,45 +1166,37 @@ export default function JoinForm() {
     padding: "16px 20px",
     borderRadius: "var(--radius-md)",
     border: selected
-      ? "1.5px solid var(--accent-purple)"
+      ? "1.5px solid var(--accent-steel)"
       : "1.5px solid var(--border-card)",
     background: selected
-      ? "rgba(124, 58, 237, 0.10)"
+      ? "var(--accent-steel-glow)"
       : "var(--bg-card)",
-    color: selected ? "var(--accent-purple)" : "var(--text-secondary)",
+    color: selected ? "var(--text-primary)" : "var(--text-secondary)",
     cursor: "pointer",
     transition: "all 0.2s ease",
     textAlign: "left",
     fontFamily: "var(--font-inter, Inter, sans-serif)",
     fontWeight: 600,
     fontSize: "0.95rem",
-    boxShadow: selected ? "0 0 20px rgba(124,58,237,0.15)" : "none",
   });
 
   return (
     <div
-      className="min-h-screen flex"
+      className="min-h-screen flex relative"
       style={{ background: "var(--bg-primary)", color: "var(--text-primary)" }}
     >
-      {/* ── Ambient glow orbs (fixed) ── */}
-      <div
-        className="fixed top-0 left-0 w-[600px] h-[600px] rounded-full pointer-events-none"
-        style={{ background: "var(--accent-purple-glow)", filter: "blur(120px)", opacity: 0.6 }}
-      />
-      <div
-        className="fixed bottom-0 right-0 w-[400px] h-[400px] rounded-full pointer-events-none"
-        style={{ background: "var(--accent-teal-glow)", filter: "blur(100px)", opacity: 0.5 }}
-      />
-
+      <div className="fixed top-4 right-4 z-30">
+        <ThemeSwitcher />
+      </div>
       <div className="w-full flex flex-col md:flex-row min-h-screen relative z-10">
 
         {/* ══════════════════════════════
-            LEFT PANEL — Branding
+            LEFT PANEL — Desktop Branding (hidden on mobile to keep inputs above keyboard)
         ══════════════════════════════ */}
         <div
-          className="w-full md:w-5/12 flex flex-col justify-between p-10 md:p-14 relative overflow-hidden min-h-[260px] md:min-h-screen"
+          className="hidden md:flex md:w-5/12 flex-col justify-between p-14 relative overflow-hidden min-h-screen"
           style={{
-            background: "rgba(255,255,255,0.015)",
+            background: "var(--bg-secondary)",
             borderRight: "1px solid var(--border-subtle)",
           }}
         >
@@ -1111,54 +1225,41 @@ export default function JoinForm() {
           <div className="relative z-10 my-auto py-10">
             {/* Chip */}
             <div
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-8 text-xs font-mono"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded mb-8 text-xs font-mono font-bold"
               style={{
-                background: "var(--accent-purple-glow)",
-                border: "1px solid rgba(124, 58, 237, 0.3)",
-                color: "var(--accent-purple)",
+                background: "var(--accent-volt)",
+                border: "1.5px solid var(--accent-volt-ink)",
+                color: "var(--accent-volt-ink)",
               }}
             >
-              <span
-                className="w-1.5 h-1.5 rounded-full animate-pulse"
-                style={{ background: "var(--accent-purple)" }}
-              />
-              FALL 2026 · OPEN RECRUITMENT
+              AVV AMARAVATI · TIER 02
             </div>
 
             <h1
-              className="font-black font-orbitron leading-[1.08] mb-6"
-              style={{ fontSize: "clamp(2.4rem, 5vw, 3.5rem)", color: "var(--text-primary)" }}
+              className="font-bold font-orbitron leading-[1.02] mb-6 tracking-tight"
+              style={{ fontSize: "clamp(2.2rem, 4.5vw, 3.2rem)", color: "var(--text-primary)" }}
             >
-              JOIN THE{" "}
-              <span
-                style={{
-                  background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                CORE
+              BECOME A{" "}
+              <span style={{ color: "var(--accent-orange)" }}>
+                PRIMARY
               </span>
               <br />
-              ROBOTICS
-              <br />
-              TEAM
+              MEMBER
             </h1>
 
             <p
               className="font-inter text-sm leading-relaxed max-w-xs"
               style={{ color: "var(--text-secondary)" }}
             >
-              Build real robots, compete globally, and solve engineering
-              challenges that matter. Applications reviewed on a rolling basis.
+              Join the active engineering roster building aerial, ground, marine, and assistive robotic systems at Lab A-609. Applications are reviewed by faculty and team leads.
             </p>
 
-            {/* Stats row */}
+            {/* Institutional facts row */}
             <div className="flex gap-8 mt-10">
               {[
-                { val: "50+", label: "Active Members" },
-                { val: "12+", label: "Projects Live" },
-                { val: "3×", label: "Championship" },
+                { val: "05", label: "Research Tracks" },
+                { val: "A-609", label: "Hardware Lab" },
+                { val: "AVV", label: "Amaravati" },
               ].map(({ val, label }) => (
                 <div key={label}>
                   <div
@@ -1183,7 +1284,7 @@ export default function JoinForm() {
             className="relative z-10 font-mono text-[10px] uppercase tracking-widest"
             style={{ color: "var(--text-muted)" }}
           >
-            ARC // SYSTEM VER 3.0.0
+            Robotics Club · Amrita Vishwa Vidyapeetham
           </div>
         </div>
 
@@ -1193,15 +1294,15 @@ export default function JoinForm() {
         <div className="w-full md:w-7/12 flex flex-col">
           <FormProgress currentStep={currentStep} totalSteps={TOTAL_STEPS} />
 
-          <div className="flex-1 flex flex-col justify-center px-6 md:px-16 py-14 max-w-2xl w-full mx-auto">
-            <form onSubmit={(e) => e.preventDefault()} className="space-y-10">
+          <div className="flex-1 flex flex-col justify-center px-5 sm:px-8 md:px-16 py-8 md:py-14 max-w-2xl w-full mx-auto">
+            <form onSubmit={(e) => e.preventDefault()} className="space-y-8 md:space-y-10">
 
               {/* Step label */}
               <div
                 className="font-mono text-xs uppercase tracking-widest"
-                style={{ color: "var(--accent-teal)" }}
+                style={{ color: "var(--accent-orange)" }}
               >
-                {currentStep} /{" "}
+                Question {currentStep} of{" "}
                 <span style={{ color: "var(--text-muted)" }}>{TOTAL_STEPS}</span>
               </div>
 
@@ -1209,20 +1310,10 @@ export default function JoinForm() {
               {currentStep === 1 && (
                 <div className="space-y-5">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    What is your{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      full name
-                    </span>
-                    ?
+                    What is your full name?
                   </h2>
                   <input
                     ref={inputRef}
@@ -1233,11 +1324,11 @@ export default function JoinForm() {
                     className={inputCls}
                     style={{
                       ...inputStyle,
-                      borderBottomColor: formData.name ? "var(--accent-teal)" : undefined,
+                      borderBottomColor: formData.name ? "var(--accent-steel)" : undefined,
                     }}
                   />
                   <p className="font-mono text-xs" style={{ color: "var(--text-muted)" }}>
-                    e.g. Shashwat Mishra
+                    Use your full name as listed on university records.
                   </p>
                 </div>
               )}
@@ -1247,45 +1338,36 @@ export default function JoinForm() {
                 <div className="space-y-6">
                   <div>
                     <h2
-                      className="font-black font-orbitron leading-tight mb-2"
-                      style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                      className="font-bold font-orbitron leading-tight mb-2"
+                      style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                     >
-                      Your contact{" "}
-                      <span
-                        style={{
-                          background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                          WebkitBackgroundClip: "text",
-                          WebkitTextFillColor: "transparent",
-                        }}
-                      >
-                        details
-                      </span>
+                      Your contact details
                     </h2>
                     <p className="font-mono text-xs" style={{ color: "var(--text-muted)" }}>
-                      Used for application status & official correspondence.
+                      Used for application status &amp; official correspondence.
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="block text-[10px] font-mono uppercase tracking-widest text-gray-400">
+                    <label className="block text-[10px] font-mono uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
                       College Email Address
                     </label>
                     <input
                       ref={inputRef}
                       type="email"
-                      placeholder="name@student.amrita.edu"
+                      placeholder="av.sc.u4aie24001@av.students.amrita.edu"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className={inputCls}
                       style={{
                         ...inputStyle,
-                        borderBottomColor: formData.email ? "var(--accent-teal)" : undefined,
+                        borderBottomColor: formData.email ? "var(--accent-steel)" : undefined,
                       }}
                     />
                   </div>
 
                   <div className="space-y-2 pt-2">
-                    <label className="block text-[10px] font-mono uppercase tracking-widest text-gray-400">
+                    <label className="block text-[10px] font-mono uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
                       Mobile Phone / WhatsApp Number
                     </label>
                     <input
@@ -1296,7 +1378,7 @@ export default function JoinForm() {
                       className={inputCls}
                       style={{
                         ...inputStyle,
-                        borderBottomColor: formData.phone ? "var(--accent-teal)" : undefined,
+                        borderBottomColor: formData.phone ? "var(--accent-steel)" : undefined,
                       }}
                     />
                   </div>
@@ -1308,28 +1390,19 @@ export default function JoinForm() {
                 <div className="space-y-6">
                   <div>
                     <h2
-                      className="font-black font-orbitron leading-tight mb-2"
-                      style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                      className="font-bold font-orbitron leading-tight mb-2"
+                      style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                     >
-                      Create a secure{" "}
-                      <span
-                        style={{
-                          background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                          WebkitBackgroundClip: "text",
-                          WebkitTextFillColor: "transparent",
-                        }}
-                      >
-                        password
-                      </span>
+                      Create an account password
                     </h2>
                     <p className="font-mono text-xs" style={{ color: "var(--text-muted)" }}>
-                      Minimum 6 characters. Store securely.
+                      Minimum 6 characters.
                     </p>
                   </div>
 
                   {/* Create Password Field */}
                   <div className="space-y-2">
-                    <label className="block text-[10px] font-mono uppercase tracking-widest text-gray-400">
+                    <label className="block text-[10px] font-mono uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
                       Create Password
                     </label>
                     <div className="relative">
@@ -1342,18 +1415,19 @@ export default function JoinForm() {
                         className={`${inputCls} pr-12`}
                         style={{
                           ...inputStyle,
-                          borderBottomColor: formData.password ? "var(--accent-teal)" : undefined,
+                          borderBottomColor: formData.password ? "var(--accent-steel)" : undefined,
                         }}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-white transition-colors focus:outline-none"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center transition-colors focus:outline-none"
+                        style={{ color: "var(--text-muted)" }}
                         title={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? (
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21fM3 3l18 18" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21M3 3l18 18" />
                           </svg>
                         ) : (
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1367,7 +1441,7 @@ export default function JoinForm() {
 
                   {/* Re-enter Password Field */}
                   <div className="space-y-2 pt-2">
-                    <label className="block text-[10px] font-mono uppercase tracking-widest text-gray-400">
+                    <label className="block text-[10px] font-mono uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
                       Re-enter Password
                     </label>
                     <div className="relative">
@@ -1381,7 +1455,7 @@ export default function JoinForm() {
                           ...inputStyle,
                           borderBottomColor: formData.confirmPassword
                             ? formData.password === formData.confirmPassword
-                              ? "var(--accent-teal)"
+                              ? "var(--accent-steel)"
                               : "#ef4444"
                             : undefined,
                         }}
@@ -1389,12 +1463,13 @@ export default function JoinForm() {
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-white transition-colors focus:outline-none"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center transition-colors focus:outline-none"
+                        style={{ color: "var(--text-muted)" }}
                         title={showConfirmPassword ? "Hide password" : "Show password"}
                       >
                         {showConfirmPassword ? (
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21fM3 3l18 18" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.046 10.046 0 012.122-.063c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21M3 3l18 18" />
                           </svg>
                         ) : (
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1404,7 +1479,7 @@ export default function JoinForm() {
                         )}
                       </button>
                     </div>
-                    {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                    {!errorMsg && formData.confirmPassword && formData.password !== formData.confirmPassword && (
                       <p className="font-mono text-xs text-red-400 mt-1">Passwords do not match.</p>
                     )}
                   </div>
@@ -1415,20 +1490,10 @@ export default function JoinForm() {
               {currentStep === 4 && (
                 <div className="space-y-6">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    Academic{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      year
-                    </span>
-                    ?
+                    Which academic year are you in?
                   </h2>
                   <div className="grid grid-cols-2 gap-3">
                     {["1st Year", "2nd Year", "3rd Year", "4th Year"].map((year) => (
@@ -1449,20 +1514,10 @@ export default function JoinForm() {
               {currentStep === 5 && (
                 <div className="space-y-5">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    Your{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      branch
-                    </span>{" "}
-                    of study?
+                    Your branch of study?
                   </h2>
                   <select
                     ref={inputRef}
@@ -1474,16 +1529,16 @@ export default function JoinForm() {
                       border: "none",
                       borderBottom: "2px solid var(--border-card)",
                       color: formData.branch ? "var(--text-primary)" : "var(--text-muted)",
-                      borderBottomColor: formData.branch ? "var(--accent-teal)" : undefined,
+                      borderBottomColor: formData.branch ? "var(--accent-steel)" : undefined,
                     }}
                   >
-                    <option value="" disabled style={{ background: "#111" }}>
+                    <option value="" disabled style={{ background: "var(--bg-secondary)", color: "var(--text-muted)" }}>
                       Choose your branch...
                     </option>
-                    <option value="AIE" style={{ background: "#111" }}>Artificial Intelligence Engineering (AIE)</option>
-                    <option value="CSE" style={{ background: "#111" }}>Computer Science (CSE)</option>
-                    <option value="CCE" style={{ background: "#111" }}>Computer & Communication (CCE)</option>
-                    <option value="AIDS" style={{ background: "#111" }}>AI and Data Science (AIDS)</option>
+                    <option value="AIE" style={{ background: "var(--bg-secondary)", color: "var(--text-primary)" }}>Artificial Intelligence Engineering (AIE)</option>
+                    <option value="CSE" style={{ background: "var(--bg-secondary)", color: "var(--text-primary)" }}>Computer Science (CSE)</option>
+                    <option value="CCE" style={{ background: "var(--bg-secondary)", color: "var(--text-primary)" }}>Computer &amp; Communication (CCE)</option>
+                    <option value="AIDS" style={{ background: "var(--bg-secondary)", color: "var(--text-primary)" }}>AI and Data Science (AIDS)</option>
                   </select>
                 </div>
               )}
@@ -1492,20 +1547,10 @@ export default function JoinForm() {
               {currentStep === 6 && (
                 <div className="space-y-5">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    Class{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      section
-                    </span>
-                    ?
+                    Class section?
                   </h2>
                   <input
                     ref={inputRef}
@@ -1516,7 +1561,7 @@ export default function JoinForm() {
                     className={inputCls}
                     style={{
                       ...inputStyle,
-                      borderBottomColor: formData.section ? "var(--accent-teal)" : undefined,
+                      borderBottomColor: formData.section ? "var(--accent-steel)" : undefined,
                     }}
                   />
                 </div>
@@ -1526,35 +1571,25 @@ export default function JoinForm() {
               {currentStep === 7 && (
                 <div className="space-y-6">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    Area of{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      interest
-                    </span>
-                    ?
+                    Primary engineering track?
                   </h2>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
-                      { label: "Software / AI", icon: "⚡" },
-                      { label: "Hardware / IoT", icon: "🔧" },
-                      { label: "Mechanical / Design", icon: "⚙️" },
-                      { label: "Management", icon: "📋" },
-                    ].map(({ label, icon }) => (
+                      { label: "Software / AI", code: "01" },
+                      { label: "Hardware / IoT", code: "02" },
+                      { label: "Mechanical / Design", code: "03" },
+                      { label: "Management", code: "04" },
+                    ].map(({ label, code }) => (
                       <button
                         key={label}
                         type="button"
                         onClick={() => handleRadioSelect("interests", label)}
                         style={optionCard(formData.interests === label)}
                       >
-                        <span className="mr-2">{icon}</span>
+                        <span className="font-mono text-xs mr-2.5" style={{ color: "var(--accent-orange)" }}>{code}</span>
                         {label}
                       </button>
                     ))}
@@ -1566,25 +1601,15 @@ export default function JoinForm() {
               {currentStep === 8 && (
                 <div className="space-y-5">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    Why do you want to{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      join us
-                    </span>
-                    ?
+                    What would you like to build or contribute?
                   </h2>
                   <textarea
                     ref={inputRef}
                     rows={4}
-                    placeholder="Tell us what drives you..."
+                    placeholder="Share projects, skills, or engineering problems you want to work on..."
                     value={formData.reason}
                     onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                     className="w-full py-4 text-lg outline-none font-inter resize-none transition-all"
@@ -1593,7 +1618,7 @@ export default function JoinForm() {
                       border: "none",
                       borderBottom: "2px solid var(--border-card)",
                       color: "var(--text-primary)",
-                      borderBottomColor: formData.reason ? "var(--accent-teal)" : undefined,
+                      borderBottomColor: formData.reason ? "var(--accent-steel)" : undefined,
                     }}
                   />
                   <p className="font-mono text-xs" style={{ color: "var(--text-muted)" }}>
@@ -1606,35 +1631,25 @@ export default function JoinForm() {
               {currentStep === 9 && (
                 <div className="space-y-6">
                   <h2
-                    className="font-black font-orbitron leading-tight"
-                    style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", color: "var(--text-primary)" }}
+                    className="font-bold font-orbitron leading-tight"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)", color: "var(--text-primary)" }}
                   >
-                    Upload your{" "}
-                    <span
-                      style={{
-                        background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-                        WebkitBackgroundClip: "text",
-                        WebkitTextFillColor: "transparent",
-                      }}
-                    >
-                      photo
-                    </span>
+                    Upload your profile photo
                   </h2>
 
                   <div
-                    className="flex flex-col sm:flex-row items-center gap-8 p-8 rounded-2xl"
+                    className="flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8 rounded-xl"
                     style={{
                       background: "var(--bg-card)",
-                      border: "1.5px solid var(--border-card)",
+                      border: "1px solid var(--border-card)",
                     }}
                   >
                     {/* Avatar preview */}
                     <div
-                      className="relative w-28 h-28 rounded-full overflow-hidden shrink-0 flex items-center justify-center"
+                      className="relative w-24 h-24 rounded-full overflow-hidden shrink-0 flex items-center justify-center"
                       style={{
-                        background: "rgba(124, 58, 237, 0.08)",
-                        border: "2px solid var(--border-card)",
-                        boxShadow: photoPreview ? "0 0 24px rgba(124,58,237,0.2)" : "none",
+                        background: "var(--bg-secondary)",
+                        border: "1.5px solid var(--border-card)",
                       }}
                     >
                       {photoPreview ? (
@@ -1648,7 +1663,7 @@ export default function JoinForm() {
                           fill="none"
                           stroke="var(--text-muted)"
                           viewBox="0 0 24 24"
-                          className="w-10 h-10"
+                          className="w-9 h-9"
                         >
                           <path
                             strokeLinecap="round"
@@ -1670,11 +1685,10 @@ export default function JoinForm() {
                       />
                       <label
                         htmlFor="photo-upload"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-orbitron font-bold text-xs cursor-pointer transition-all hover:scale-[1.02]"
+                        className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-orbitron font-semibold text-xs cursor-pointer transition-all hover:brightness-105"
                         style={{
-                          background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
+                          background: "var(--accent-steel)",
                           color: "#fff",
-                          boxShadow: "0 0 20px rgba(124,58,237,0.25)",
                         }}
                       >
                         <svg
@@ -1690,10 +1704,10 @@ export default function JoinForm() {
                             d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                           />
                         </svg>
-                        {photoPreview ? "CHANGE PHOTO" : "SELECT IMAGE"}
+                        {photoPreview ? "Change Photo" : "Select Photo"}
                       </label>
                       <p className="font-mono text-xs" style={{ color: "var(--text-muted)" }}>
-                        PNG, JPG · Max 5MB · Auto-compressed
+                        PNG or JPG · Max 5 MB
                       </p>
                     </div>
                   </div>
@@ -1703,11 +1717,11 @@ export default function JoinForm() {
               {/* ── Error message ── */}
               {errorMsg && (
                 <div
-                  className="flex items-start gap-3 p-4 rounded-xl font-mono text-xs"
+                  className="flex items-start gap-3 p-4 rounded-lg font-mono text-xs"
                   style={{
                     background: "rgba(239,68,68,0.08)",
                     border: "1px solid rgba(239,68,68,0.25)",
-                    color: "#f87171",
+                    color: "#ef4444",
                   }}
                 >
                   <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1721,31 +1735,47 @@ export default function JoinForm() {
               {submittingMsg && (
                 <div
                   className="flex items-center gap-3 text-xs font-mono"
-                  style={{ color: "var(--accent-teal)" }}
+                  style={{ color: "var(--accent-steel)" }}
                 >
                   <span
-                    className="w-2 h-2 rounded-full animate-ping shrink-0"
-                    style={{ background: "var(--accent-teal)" }}
+                    className="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin shrink-0"
                   />
                   {submittingMsg}
                 </div>
               )}
 
               {/* ── Navigation ── */}
-              <div className="flex items-center gap-4 pt-4">
-                {currentStep > 1 && (
+              <div className="flex items-center gap-3 pt-4">
+                {currentStep === 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg("");
+                      setFlowMode(null);
+                    }}
+                    disabled={!!submittingMsg || isUploading}
+                    className="min-h-[46px] px-5 py-3 rounded-lg font-orbitron font-semibold text-xs whitespace-nowrap transition-all hover:opacity-80 disabled:opacity-40"
+                    style={{
+                      background: "var(--bg-card)",
+                      border: "1px solid var(--border-card)",
+                      color: "var(--text-secondary)",
+                    }}
+                  >
+                    ← Back
+                  </button>
+                ) : (
                   <button
                     type="button"
                     onClick={handlePrev}
                     disabled={!!submittingMsg || isUploading}
-                    className="px-6 py-3 rounded-xl font-orbitron font-bold text-xs transition-all hover:opacity-80 disabled:opacity-40"
+                    className="min-h-[46px] px-5 py-3 rounded-lg font-orbitron font-semibold text-xs whitespace-nowrap transition-all hover:opacity-80 disabled:opacity-40"
                     style={{
                       background: "var(--bg-card)",
-                      border: "1.5px solid var(--border-card)",
+                      border: "1px solid var(--border-card)",
                       color: "var(--text-secondary)",
                     }}
                   >
-                    ← BACK
+                    ← Back
                   </button>
                 )}
 
@@ -1754,28 +1784,26 @@ export default function JoinForm() {
                     type="button"
                     onClick={handleNext}
                     disabled={!!submittingMsg}
-                    className="px-7 py-3 rounded-xl font-orbitron font-bold text-xs transition-all hover:scale-[1.02] hover:opacity-90 disabled:opacity-40"
+                    className="flex-1 sm:flex-none min-h-[46px] px-7 py-3 rounded-lg font-orbitron font-semibold text-xs whitespace-nowrap transition-all hover:brightness-105 disabled:opacity-40"
                     style={{
-                      background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
+                      background: "var(--accent-orange)",
                       color: "#fff",
-                      boxShadow: "0 0 24px rgba(124,58,237,0.3)",
                     }}
                   >
-                    OK ✓
+                    Continue →
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handleSubmit}
                     disabled={!!submittingMsg || isUploading}
-                    className="px-8 py-3.5 rounded-xl font-orbitron font-bold text-xs transition-all hover:scale-[1.02] disabled:opacity-40"
+                    className="flex-1 sm:flex-none min-h-[46px] px-6 py-3 rounded-lg font-orbitron font-semibold text-xs whitespace-nowrap transition-all hover:brightness-105 disabled:opacity-40"
                     style={{
-                      background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
+                      background: "var(--accent-orange)",
                       color: "#fff",
-                      boxShadow: "0 0 30px rgba(124,58,237,0.4)",
                     }}
                   >
-                    SUBMIT APPLICATION →
+                    Submit Application →
                   </button>
                 )}
 
@@ -1786,6 +1814,16 @@ export default function JoinForm() {
                 )}
               </div>
 
+              <div className="text-center pt-2 text-xs font-mono" style={{ color: "var(--text-secondary)" }}>
+                Already have an account?{" "}
+                <Link href="/login" className="font-semibold hover:underline" style={{ color: "var(--accent-steel)" }}>
+                  Sign In
+                </Link>
+                {" · "}
+                <Link href="/" className="hover:underline transition-colors" style={{ color: "var(--text-primary)" }}>
+                  Home
+                </Link>
+              </div>
             </form>
           </div>
         </div>

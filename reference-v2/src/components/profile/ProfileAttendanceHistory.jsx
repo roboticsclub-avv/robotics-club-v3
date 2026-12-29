@@ -8,13 +8,7 @@ export default function ProfileAttendanceHistory({ userId }) {
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (userId) {
-      fetchUserAttendance();
-    }
-  }, [userId]);
-
-  const fetchUserAttendance = async () => {
+  const fetchUserAttendance = React.useCallback(async () => {
     if (!userId) return;
     setLoading(true);
     try {
@@ -55,19 +49,25 @@ export default function ProfileAttendanceHistory({ userId }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    if (userId) {
+      fetchUserAttendance();
+    }
+  }, [userId, fetchUserAttendance]);
 
   return (
     <div className="space-y-4 font-inter">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-mono font-bold uppercase tracking-widest requisition-accent flex items-center gap-2">
-          <span>📋</span> EVENT ATTENDANCE HISTORY
+          EVENT ATTENDANCE HISTORY
         </h3>
         <button
           onClick={fetchUserAttendance}
           className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition font-mono"
         >
-          🔄 Refresh
+          Refresh
         </button>
       </div>
 

@@ -133,7 +133,7 @@ export default function AllocationsTab() {
         .from("hardware_requests")
         .update({
           status: "returned",
-          returnedAt: new Date().toISOString(),
+          returned_at: new Date().toISOString(),
         })
         .eq("id", request.id);
 
@@ -187,10 +187,11 @@ export default function AllocationsTab() {
 
       // 2. If approved, update return date in hardware_requests
       if (newStatus === "approved") {
-        await supabase
+        const { error: reqErr } = await supabase
           .from("hardware_requests")
           .update({ return_date: ext.new_requested_date })
           .eq("id", ext.request_id);
+        if (reqErr) throw reqErr;
       }
 
       await showAlert(`Extension request ${newStatus.toUpperCase()}.`, "Extension Processed");
@@ -220,7 +221,7 @@ export default function AllocationsTab() {
             onClick={() => setActiveSubTab("v3_requests")}
             className={`px-3 py-1.5 rounded-lg border transition ${
               activeSubTab === "v3_requests"
-                ? "bg-purple-600/20 text-purple-300 border-purple-500/40"
+                ? "bg-sky-600/20 text-sky-300 border-sky-500/40"
                 : "bg-white/[0.02] text-gray-400 border-white/[0.06]"
             }`}
           >
@@ -230,7 +231,7 @@ export default function AllocationsTab() {
             onClick={() => setActiveSubTab("extensions")}
             className={`px-3 py-1.5 rounded-lg border transition ${
               activeSubTab === "extensions"
-                ? "bg-purple-600/20 text-purple-300 border-purple-500/40"
+                ? "bg-sky-600/20 text-sky-300 border-sky-500/40"
                 : "bg-white/[0.02] text-gray-400 border-white/[0.06]"
             }`}
           >
@@ -240,7 +241,7 @@ export default function AllocationsTab() {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-xs text-purple-400 font-mono">
+        <div className="text-center py-16 text-xs text-sky-400 font-mono">
           Loading hardware requisitions...
         </div>
       ) : activeSubTab === "v3_requests" ? (
@@ -264,7 +265,7 @@ export default function AllocationsTab() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.04] pb-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-purple-400">
+                        <span className="font-mono text-xs font-bold text-sky-400">
                           {req.final_requisition_id || req.temp_request_id}
                         </span>
                         <span
@@ -274,7 +275,7 @@ export default function AllocationsTab() {
                               : isApproved
                               ? "bg-teal-500/10 text-teal-400 border-teal-500/20"
                               : isIssued
-                              ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
+                              ? "bg-sky-500/10 text-sky-400 border-sky-500/20"
                               : "bg-gray-500/10 text-gray-400 border-gray-500/20"
                           }`}
                         >
@@ -304,7 +305,7 @@ export default function AllocationsTab() {
                     </div>
                     <div>
                       <span className="text-gray-500 block">Duration</span>
-                      <span className="text-purple-300 font-bold">{req.total_days} Days</span>
+                      <span className="text-sky-300 font-bold">{req.total_days} Days</span>
                     </div>
                   </div>
 
@@ -348,7 +349,7 @@ export default function AllocationsTab() {
                     {isApproved && (
                       <button
                         onClick={() => handleIssueRequest(req)}
-                        className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs font-orbitron transition shadow-lg shadow-purple-600/20"
+                        className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs font-orbitron transition shadow-lg shadow-sky-600/20"
                       >
                         Mark as Physically Issued
                       </button>
@@ -382,7 +383,7 @@ export default function AllocationsTab() {
                 className="bg-[#111115] border border-white/[0.06] rounded-2xl p-5 space-y-3 shadow-lg"
               >
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-mono text-purple-400 font-bold">
+                  <span className="font-mono text-sky-400 font-bold">
                     Requisition ID: {ext.hardware_requests?.final_requisition_id || "N/A"}
                   </span>
                   <span className="font-mono uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">

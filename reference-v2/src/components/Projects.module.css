@@ -32,11 +32,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 3rem;
-    background: linear-gradient(135deg,
-            rgba(124, 58, 237, 0.08) 0%,
-            rgba(6, 182, 212, 0.05) 50%,
-            rgba(255, 107, 53, 0.04) 100%);
+    font-size: 1rem;
+    background: var(--bg-secondary);
 }
 
 .projectBody {
@@ -74,10 +71,10 @@
     letter-spacing: 0.04em;
 }
 
-.tagPurple {
-    background: rgba(124, 58, 237, 0.1);
-    border: 1px solid rgba(124, 58, 237, 0.2);
-    color: var(--accent-purple);
+.tagSteel {
+    background: var(--accent-steel-glow);
+    border: 1px solid var(--border-card);
+    color: var(--accent-steel);
 }
 
 .tagTeal {
@@ -87,8 +84,8 @@
 }
 
 .tagOrange {
-    background: rgba(255, 107, 53, 0.1);
-    border: 1px solid rgba(255, 107, 53, 0.2);
+    background: var(--accent-orange-glow);
+    border: 1px solid var(--border-card);
     color: var(--accent-orange);
 }
 
@@ -113,8 +110,8 @@
     }
 }
 
-:global(.theme-cosmic) .tagPurple {
-    color: #DDD6FE;
-    background: rgba(124, 58, 237, 0.2);
-    border-color: rgba(167, 139, 250, 0.35);
+:global(.theme-cosmic) .tagSteel {
+    color: #8DB8E3;
+    background: rgba(141, 184, 227, 0.16);
+    border-color: rgba(141, 184, 227, 0.35);
 }

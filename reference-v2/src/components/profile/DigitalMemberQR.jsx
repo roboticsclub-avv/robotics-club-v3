@@ -30,7 +30,7 @@ export default function DigitalMemberQR({ profile }) {
   return (
     <div className="bg-[var(--bg-card)] border border-[var(--border-card)] rounded-3xl p-6 shadow-xl space-y-6 text-center relative overflow-hidden font-inter">
       {/* Decorative top accent line */}
-      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[var(--accent-teal)] via-[var(--accent-purple)] to-[var(--accent-orange)]" />
+      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[var(--accent-teal)] via-[var(--accent-steel)] to-[var(--accent-orange)]" />
 
       <div className="space-y-1">
         <span className="text-[10px] font-mono uppercase tracking-widest text-[var(--accent-teal)] font-bold bg-[var(--accent-teal-glow)] border border-[var(--accent-teal)]/30 px-3 py-1 rounded-full inline-block">

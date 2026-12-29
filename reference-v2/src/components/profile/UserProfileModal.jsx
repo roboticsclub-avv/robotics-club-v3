@@ -29,25 +29,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
   });
   const [selectedFile, setSelectedFile] = useState(null);
 
-  useEffect(() => {
-    if (isOpen && user) {
-      fetchUserHardware();
-    }
-    if (profile) {
-      setEditForm({
-        name: profile.name || "",
-        phone: profile.phone || "",
-        branch: profile.branch || "",
-        year: profile.year || "",
-        section: profile.section || "",
-        interests: profile.interests || "",
-        reason: profile.reason || "",
-        photoURL: profile.photoURL || ""
-      });
-    }
-  }, [isOpen, user, profile]);
-
-  const fetchUserHardware = async () => {
+  const fetchUserHardware = React.useCallback(async () => {
     if (!user) return;
     setLoadingHardware(true);
     try {
@@ -70,7 +52,25 @@ export default function UserProfileModal({ isOpen, onClose }) {
     } finally {
       setLoadingHardware(false);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (isOpen && user) {
+      fetchUserHardware();
+    }
+    if (profile) {
+      setEditForm({
+        name: profile.name || "",
+        phone: profile.phone || "",
+        branch: profile.branch || "",
+        year: profile.year || "",
+        section: profile.section || "",
+        interests: profile.interests || "",
+        reason: profile.reason || "",
+        photoURL: profile.photoURL || ""
+      });
+    }
+  }, [isOpen, user, profile, fetchUserHardware]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -178,7 +178,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
         
         {/* Glow backdrop decorative effect */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Close Button */}
         <button
@@ -219,7 +219,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               </span>
             </div>
 
-            <p className="text-xs text-purple-400 font-mono font-semibold">
+            <p className="text-xs text-sky-400 font-mono font-semibold">
               {teamName}
             </p>
 
@@ -235,7 +235,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               onClick={() => setIsEditingProfile(true)}
               className="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/30 rounded-xl text-xs font-mono font-bold transition-all shrink-0"
             >
-              ✏️ Edit Profile
+              Edit Profile
             </button>
           )}
         </div>
@@ -369,7 +369,7 @@ export default function UserProfileModal({ isOpen, onClose }) {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="px-5 py-2 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-mono font-bold rounded-xl transition disabled:opacity-50"
+                className="px-5 py-2 bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white font-mono font-bold rounded-xl transition disabled:opacity-50"
               >
                 {savingProfile ? "Saving..." : "Save Profile Changes"}
               </button>
@@ -399,13 +399,13 @@ export default function UserProfileModal({ isOpen, onClose }) {
             <div className="space-y-4 pt-2 relative z-10">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 flex items-center gap-2">
-                  <span>🔧</span> My Borrowed Hardware ({allocations.filter(a => a.status !== "returned").length})
+                  My Borrowed Hardware ({allocations.filter(a => a.status !== "returned").length})
                 </h3>
                 <button
                   onClick={fetchUserHardware}
                   className="text-[10px] text-gray-400 hover:text-white transition font-mono"
                 >
-                  🔄 Refresh
+                  Refresh
                 </button>
               </div>
 

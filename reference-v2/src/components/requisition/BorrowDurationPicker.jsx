@@ -22,13 +22,12 @@ export default function BorrowDurationPicker({ formData, setFormData, errors }) 
   }, [formData.takeaway_date, formData.return_date, setFormData]);
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-card)] backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 font-inter">
-      <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-4">
-        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-teal)]" />
-          BORROW DURATION & SCHEDULE
+    <div className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-7 space-y-5 font-inter">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
+        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
+          Borrow Schedule
         </h3>
-        <span className="text-xs sm:text-sm text-[var(--text-secondary)] font-mono">Step 3 of 3</span>
+        <span className="text-xs text-[var(--text-secondary)] font-mono">Step 3 of 3</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-end">
@@ -44,7 +43,7 @@ export default function BorrowDurationPicker({ formData, setFormData, errors }) 
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, takeaway_date: e.target.value }))
             }
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition duration-200"
+            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200"
           />
           {errors?.takeaway_date && (
             <p className="text-xs sm:text-sm text-red-400 font-medium">{errors.takeaway_date}</p>
@@ -63,7 +62,7 @@ export default function BorrowDurationPicker({ formData, setFormData, errors }) 
             onChange={(e) =>
               setFormData((prev) => ({ ...prev, return_date: e.target.value }))
             }
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] transition duration-200"
+            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200"
           />
           {errors?.return_date && (
             <p className="text-xs sm:text-sm text-red-400 font-medium">{errors.return_date}</p>

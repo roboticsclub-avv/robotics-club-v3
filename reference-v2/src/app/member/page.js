@@ -222,40 +222,38 @@ export default function MemberPage() {
     <ProtectedRoute>
       <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col font-inter pt-24 pb-16 transition-colors duration-300">
         
-        {/* Top Header Navigation (Homepage Glass Look) */}
-        <header className="fixed top-3 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[1200px] z-50">
+        {/* Top Header Navigation */}
+        <header className="fixed top-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[1200px] z-50">
           <LiquidGlassCard
-            blurIntensity="xl"
-            borderRadius="20px"
-            glowIntensity="sm"
-            shadowIntensity="md"
-            className="w-full py-3 px-4 sm:px-6 flex items-center justify-between"
+            borderRadius="10px"
+            className="w-full py-2.5 px-3 sm:px-5 flex items-center justify-between gap-2"
           >
             {/* Branding */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-8 h-8 rounded-lg bg-[var(--accent-orange-glow)] border border-[var(--accent-orange)]/40 flex items-center justify-center font-orbitron text-[var(--accent-orange)] font-black text-lg group-hover:scale-105 transition-transform">
+            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[var(--accent-orange-glow)] border border-[var(--border-card)] flex items-center justify-center font-orbitron text-[var(--accent-orange)] font-bold text-base">
                 R
               </div>
-              <div className="flex flex-col">
-                <span className="font-orbitron font-bold tracking-widest text-xs sm:text-sm text-[var(--text-primary)]">
-                  ROBOTICS CLUB
+              <div className="hidden sm:flex flex-col">
+                <span className="font-orbitron font-bold tracking-wider text-xs sm:text-sm text-[var(--text-primary)]">
+                  Robotics Club
                 </span>
-                <span className="font-orbitron text-[10px] requisition-accent font-bold tracking-wider">
-                  MEMBER HUB
+                <span className="font-mono text-[10px] requisition-accent font-semibold tracking-wider uppercase">
+                  Member Hub
                 </span>
               </div>
             </Link>
 
             {/* Actions */}
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="flex items-center gap-1.5 sm:gap-3">
               <ThemeSwitcher />
 
               <Link
                 href="/"
-                className="px-3.5 py-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-orbitron font-bold transition-all flex items-center gap-1.5"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-orbitron font-semibold transition-all flex items-center"
                 title="Return to Main Website"
               >
-                <span>🏠</span> <span className="hidden md:inline">Home Website</span>
+                <span className="hidden md:inline">Main Site ↗</span>
+                <span className="md:hidden">Home</span>
               </Link>
 
               <div className="hidden lg:flex items-center gap-2.5 pl-2 border-l border-[var(--border-subtle)]">
@@ -267,9 +265,9 @@ export default function MemberPage() {
 
               <button
                 onClick={logout}
-                className="px-3.5 py-1.5 border border-red-500/20 hover:border-red-500/50 bg-red-950/10 hover:bg-red-950/30 text-red-400 rounded-full text-xs font-orbitron font-bold transition-all"
+                className="min-h-[38px] px-3 py-1.5 border border-red-500/25 hover:border-red-500/50 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg text-xs font-orbitron font-semibold transition-all"
               >
-                LOGOUT
+                Logout
               </button>
             </div>
           </LiquidGlassCard>
@@ -279,68 +277,65 @@ export default function MemberPage() {
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-8">
           
           {/* Member Hub Hero Banner */}
-          <div className="glass-card p-6 sm:p-10 rounded-3xl relative overflow-hidden shadow-2xl border-[var(--border-card)] space-y-6">
-            <div className="absolute -right-10 -top-10 w-96 h-96 bg-[var(--accent-purple-glow)] rounded-full blur-3xl pointer-events-none opacity-60" />
-            
+          <div className="bg-[var(--bg-card)] p-5 sm:p-8 rounded-xl relative overflow-hidden border border-[var(--border-card)] space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-              <div className="space-y-3 max-w-2xl">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--accent-orange)]/30 bg-[var(--accent-orange-glow)] text-[var(--accent-orange)] font-orbitron font-bold text-[10px] sm:text-xs tracking-widest uppercase">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-orange)] animate-pulse" />
-                  MEMBER HUB
+              <div className="space-y-2.5 max-w-2xl">
+                <span className="inline-flex items-center gap-2 text-[var(--accent-orange)] font-mono font-bold text-xs tracking-widest uppercase">
+                  LAB A-609 · {profile?.memberId === "GENERAL" || profile?.memberId === "STUDENT" ? "GENERAL MEMBER HUB" : "PRIMARY MEMBER HUB"}
                 </span>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-orbitron tracking-tight text-[var(--text-primary)]">
+                <h1 className="text-2xl sm:text-4xl font-bold font-orbitron tracking-tight text-[var(--text-primary)]">
                   Welcome back, {firstName}.
                 </h1>
 
                 <p className="text-sm sm:text-base text-[var(--text-secondary)] font-inter leading-relaxed">
-                  Manage your hardware requests, track borrowed equipment, and access club resources.
+                  Manage hardware requests, track borrowed components, and view lab stock.
                 </p>
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
                 <Link
                   href="/requisition"
-                  className="px-6 py-3.5 rounded-2xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-xl shadow-[var(--accent-purple-glow)] flex items-center justify-center gap-2 text-center"
+                  className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-lg bg-[var(--accent-steel)] hover:brightness-110 text-white font-semibold text-xs sm:text-sm font-orbitron tracking-wider transition-all flex items-center justify-center gap-2 text-center"
                 >
-                  <span>+</span> NEW REQUISITION
+                  <span>+</span> New Requisition
                 </Link>
               </div>
             </div>
 
             {/* Contextual Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[var(--border-subtle)] relative z-10">
-              <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 border-t border-[var(--border-subtle)] relative z-10">
+              <div className="p-4 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-1">
                 <span className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-wider block font-semibold">
                   Active Borrowed Equipment
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold font-orbitron text-[var(--accent-teal)]">
+                  <span className="text-2xl sm:text-3xl font-bold font-orbitron text-[var(--accent-teal)]">
                     {summaryMetrics.issuedCount}
                   </span>
                   <span className="text-xs font-mono text-[var(--text-secondary)]">item(s) held</span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] space-y-1">
+              <div className="p-4 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-1">
                 <span className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-wider block font-semibold">
                   Pending Approvals
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold font-orbitron text-[var(--accent-orange)]">
+                  <span className="text-2xl sm:text-3xl font-bold font-orbitron text-[var(--accent-orange)]">
                     {summaryMetrics.pendingCount}
                   </span>
                   <span className="text-xs font-mono text-[var(--text-secondary)]">request(s)</span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-card)] space-y-1">
+              <div className="p-4 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-1">
                 <span className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-wider block font-semibold">
                   Return Status
                 </span>
                 {summaryMetrics.overdueCount > 0 ? (
-                  <div className="text-xs font-mono text-red-400 font-bold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                  <div className="text-xs font-mono text-red-500 font-bold flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-red-500" />
                     {summaryMetrics.overdueCount} Request(s) Overdue
                   </div>
                 ) : summaryMetrics.nearestReturnDays !== null ? (
@@ -357,54 +352,54 @@ export default function MemberPage() {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-6 border-b border-[var(--border-subtle)] pb-px text-xs sm:text-sm font-orbitron">
+          <div className="flex flex-nowrap overflow-x-auto items-center gap-5 sm:gap-8 border-b border-[var(--border-subtle)] pb-px text-xs sm:text-sm font-orbitron">
             <button
               onClick={() => setActiveTab("history")}
-              className={`pb-4 font-bold tracking-wider relative transition-colors ${
+              className={`min-h-[44px] whitespace-nowrap pb-3 font-semibold tracking-wider relative transition-colors ${
                 activeTab === "history"
                   ? "requisition-accent"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              MY REQUISITIONS ({hardwareRequests.length})
+              My Requisitions ({hardwareRequests.length})
               {activeTab === "history" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-purple)] rounded-full" />
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-steel)] rounded-full" />
               )}
             </button>
 
             <button
               onClick={() => setActiveTab("requisition")}
-              className={`pb-4 font-bold tracking-wider relative transition-colors ${
+              className={`min-h-[44px] whitespace-nowrap pb-3 font-semibold tracking-wider relative transition-colors ${
                 activeTab === "requisition"
                   ? "requisition-accent"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              INVENTORY CATALOG ({hardware.length})
+              Inventory Catalog ({hardware.length})
               {activeTab === "requisition" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-purple)] rounded-full" />
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-steel)] rounded-full" />
               )}
             </button>
 
             <button
               onClick={() => setActiveTab("settings")}
-              className={`pb-4 font-bold tracking-wider relative transition-colors ${
+              className={`min-h-[44px] whitespace-nowrap pb-3 font-semibold tracking-wider relative transition-colors ${
                 activeTab === "settings"
                   ? "requisition-accent"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              PROFILE & SETTINGS
+              Profile &amp; Settings
               {activeTab === "settings" && (
-                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-purple)] rounded-full" />
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--accent-steel)] rounded-full" />
               )}
             </button>
           </div>
 
           {/* Tab Views */}
           {loading ? (
-            <div className="text-center py-20 requisition-accent font-orbitron animate-pulse uppercase tracking-widest text-xs sm:text-sm">
-              Syncing Member Hub Database...
+            <div className="text-center py-16 requisition-accent font-mono text-xs sm:text-sm">
+              Loading member records...
             </div>
           ) : activeTab === "history" ? (
             /* Hardware Requisition History List */
@@ -417,7 +412,7 @@ export default function MemberPage() {
                     value={historySearch}
                     onChange={(e) => setHistorySearch(e.target.value)}
                     placeholder="Search by project title or request ID..."
-                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] font-mono focus:outline-none focus:border-[var(--accent-purple)]"
+                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] font-mono focus:outline-none focus:border-[var(--accent-steel)]"
                   />
                   {historySearch && (
                     <button
@@ -436,7 +431,7 @@ export default function MemberPage() {
                       onClick={() => setHistoryStatusFilter(status)}
                       className={`px-3 py-1.5 rounded-lg border capitalize whitespace-nowrap transition-all ${
                         historyStatusFilter === status
-                          ? "bg-[var(--accent-purple)] text-white border-[var(--accent-purple)] font-bold font-orbitron"
+                          ? "bg-[var(--accent-steel)] text-white border-[var(--accent-steel)] font-bold font-orbitron"
                           : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-card)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -451,7 +446,7 @@ export default function MemberPage() {
                   <p>No requisition records matching your criteria.</p>
                   <Link
                     href="/requisition"
-                    className="inline-block px-5 py-2.5 rounded-xl bg-[var(--accent-purple)] text-white font-orbitron font-bold text-xs shadow-lg shadow-[var(--accent-purple-glow)]"
+                    className="inline-block px-5 py-2.5 rounded-xl bg-[var(--accent-steel)] text-white font-orbitron font-bold text-xs shadow-lg shadow-[var(--accent-steel-glow)]"
                   >
                     + Create Requisition Request
                   </Link>
@@ -461,12 +456,12 @@ export default function MemberPage() {
                   const isIssued = req.status === "issued";
 
                   const statusColors = {
-                    pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-                    approved: "bg-teal-500/15 text-teal-300 border-teal-500/30",
-                    issued: "bg-[var(--accent-purple-glow)] requisition-accent border-[var(--accent-purple)]/40",
-                    returned: "bg-gray-500/15 text-gray-300 border-gray-500/30",
-                    rejected: "bg-red-500/15 text-red-300 border-red-500/30",
-                    overdue: "bg-red-500/25 text-red-300 border-red-500/40 animate-pulse",
+                    pending: "bg-amber-500/15 text-amber-500 border-amber-500/30",
+                    approved: "bg-teal-500/15 text-teal-500 border-teal-500/30",
+                    issued: "bg-[var(--accent-steel-glow)] requisition-accent border-[var(--accent-steel)]/40",
+                    returned: "bg-gray-500/15 text-[var(--text-secondary)] border-gray-500/30",
+                    rejected: "bg-red-500/15 text-red-500 border-red-500/30",
+                    overdue: "bg-red-500/20 text-red-500 border-red-500/40",
                   };
 
                   const items = req.hardware_request_items || [];
@@ -476,7 +471,7 @@ export default function MemberPage() {
                   return (
                     <div
                       key={req.id}
-                      className="glass-card rounded-2xl p-6 sm:p-7 space-y-5 border-[var(--border-card)] hover:border-[var(--accent-purple)]/40 transition-all duration-300 shadow-xl"
+                      className="glass-card rounded-2xl p-6 sm:p-7 space-y-5 border-[var(--border-card)] hover:border-[var(--accent-steel)]/40 transition-all duration-300 shadow-xl"
                     >
                       {/* Top Header Row */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
@@ -545,7 +540,7 @@ export default function MemberPage() {
                               </span>
                             ))}
                             {remainingItemCount > 0 && (
-                              <span className="text-xs font-mono px-3 py-1 rounded-lg bg-[var(--accent-purple-glow)] requisition-accent border border-[var(--accent-purple)]/30 font-bold">
+                              <span className="text-xs font-mono px-3 py-1 rounded-lg bg-[var(--accent-steel-glow)] requisition-accent border border-[var(--accent-steel)]/30 font-bold">
                                 +{remainingItemCount} more
                               </span>
                             )}
@@ -557,22 +552,22 @@ export default function MemberPage() {
                       <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border-subtle)]">
                         <button
                           onClick={() => setSelectedDetailRequest(req)}
-                          className="px-4 py-2 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] text-xs font-mono font-semibold border border-[var(--border-card)] transition-colors"
+                          className="px-4 py-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] text-xs font-mono font-semibold border border-[var(--border-card)] transition-colors"
                         >
-                          🔍 View Details
+                          View Details
                         </button>
 
                         <button
                           onClick={() => handleRedownloadPDF(req)}
-                          className="px-4 py-2 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] text-xs font-mono font-semibold border border-[var(--border-card)] transition-colors"
+                          className="px-4 py-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] text-xs font-mono font-semibold border border-[var(--border-card)] transition-colors"
                         >
-                          📄 Download PDF
+                          Download PDF
                         </button>
 
                         {isIssued && (
                           <button
                             onClick={() => setSelectedExtensionRequest(req)}
-                            className="px-4 py-2 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs transition-colors shadow-md shadow-[var(--accent-purple-glow)]"
+                            className="px-4 py-2 rounded-xl bg-[var(--accent-steel)] hover:brightness-110 text-white font-orbitron font-bold text-xs transition-colors shadow-md shadow-[var(--accent-steel-glow)]"
                           >
                             Request Extension
                           </button>
@@ -594,7 +589,7 @@ export default function MemberPage() {
                     value={catalogSearch}
                     onChange={(e) => setCatalogSearch(e.target.value)}
                     placeholder="Search equipment catalog..."
-                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] font-mono focus:outline-none focus:border-[var(--accent-purple)]"
+                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] font-mono focus:outline-none focus:border-[var(--accent-steel)]"
                   />
                   {catalogSearch && (
                     <button
@@ -613,7 +608,7 @@ export default function MemberPage() {
                       onClick={() => setCatalogCategory(cat)}
                       className={`px-3 py-1.5 rounded-lg border capitalize whitespace-nowrap transition-all ${
                         catalogCategory === cat
-                          ? "bg-[var(--accent-purple)] text-white border-[var(--accent-purple)] font-bold font-orbitron"
+                          ? "bg-[var(--accent-steel)] text-white border-[var(--accent-steel)] font-bold font-orbitron"
                           : "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-card)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -632,7 +627,7 @@ export default function MemberPage() {
                   return (
                     <div
                       key={item.id}
-                      className="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 border-[var(--border-card)] hover:border-[var(--accent-purple)]/40 transition-all shadow-lg"
+                      className="glass-card rounded-2xl p-6 flex flex-col justify-between space-y-4 border-[var(--border-card)] hover:border-[var(--accent-steel)]/40 transition-all shadow-lg"
                     >
                       <div className="space-y-3">
                         <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-[var(--bg-secondary)] text-[var(--accent-orange)] border border-[var(--border-subtle)] inline-block">
@@ -651,7 +646,7 @@ export default function MemberPage() {
 
                       <Link
                         href="/requisition"
-                        className="w-full py-2.5 bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all text-center block shadow-md shadow-[var(--accent-purple-glow)]"
+                        className="w-full py-2.5 bg-[var(--accent-steel)] hover:brightness-110 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all text-center block shadow-md shadow-[var(--accent-steel-glow)]"
                       >
                         + REQUISITION ITEM
                       </Link>
@@ -667,20 +662,19 @@ export default function MemberPage() {
               <div className="glass-card rounded-2xl p-6 sm:p-8 border-[var(--border-card)] shadow-xl space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 rounded-full bg-[var(--accent-teal)] animate-pulse shadow-[0_0_10px_var(--accent-teal-glow)]" />
                     <h2 className="font-orbitron text-sm sm:text-base font-bold text-[var(--text-primary)] tracking-wider">
-                      MEMBER PROFILE SUMMARY
+                      Member Profile Summary
                     </h2>
                   </div>
-                  <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-[var(--bg-secondary)] text-[var(--accent-teal)] border border-[var(--border-card)] font-bold">
-                    READONLY SYNCED
+                  <span className="text-[10px] font-mono px-2.5 py-1 rounded bg-[var(--bg-secondary)] text-[var(--accent-teal)] border border-[var(--border-card)] font-semibold">
+                    VERIFIED
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-center">
                   {/* Avatar */}
                   <div className="flex flex-col items-center justify-center space-y-2 md:border-r border-[var(--border-subtle)] pr-4">
-                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[var(--accent-purple)] bg-[var(--bg-secondary)] flex items-center justify-center">
+                    <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[var(--accent-steel)] bg-[var(--bg-secondary)] flex items-center justify-center">
                       {profile?.photoURL ? (
                         <Image
                           src={profile.photoURL}
@@ -764,14 +758,14 @@ export default function MemberPage() {
                       value={newEmail}
                       onChange={(e) => setNewEmail(e.target.value)}
                       placeholder="enter new email address..."
-                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] hover:border-[var(--accent-purple)] focus:border-[var(--accent-purple)] focus:outline-none rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] font-mono transition-colors"
+                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] hover:border-[var(--accent-steel)] focus:border-[var(--accent-steel)] focus:outline-none rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] font-mono transition-colors"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={savingEmail || !newEmail.trim()}
-                    className="px-6 py-3 bg-[var(--accent-purple)] hover:brightness-110 disabled:opacity-50 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all uppercase cursor-pointer shadow-md shadow-[var(--accent-purple-glow)]"
+                    className="px-6 py-3 bg-[var(--accent-steel)] hover:brightness-110 disabled:opacity-50 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all uppercase cursor-pointer shadow-md shadow-[var(--accent-steel-glow)]"
                   >
                     {savingEmail ? "Updating Email..." : "Update Email"}
                   </button>

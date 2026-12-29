@@ -29,7 +29,7 @@ export default function useEvents(options = {}) {
         sessionStorage.setItem("cached_events", JSON.stringify(evts));
       }
     } catch (err) {
-      console.error("Error fetching events from Firestore:", err);
+      console.error("Error fetching events from Supabase:", err);
       setError(err.message || "Failed to fetch events");
     } finally {
       setLoading(false);

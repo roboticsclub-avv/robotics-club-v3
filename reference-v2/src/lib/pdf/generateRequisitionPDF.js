@@ -44,7 +44,11 @@ export async function generateRequisitionPDF(requestData, itemsData = []) {
     };
 
     const issueDate = formatDate(requestData.takeaway_date || requestData.created_at || new Date());
-    const reqId = requestData.temp_request_id || requestData.requisition_id || "REQ-TEMP-2026";
+    const reqId =
+      requestData.final_requisition_id ||
+      requestData.temp_request_id ||
+      requestData.requisition_id ||
+      "REQ-TEMP-2026";
     const returnDate = formatDate(requestData.return_date);
 
     // Independent extraction of University Roll Number and RC Member ID

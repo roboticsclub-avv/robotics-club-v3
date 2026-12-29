@@ -74,10 +74,7 @@ export default function Hero({ isReady }) {
   const applyFraming = (app) => {
     if (!app || !app._camera) return;
     const w = window.innerWidth;
-    // Set Three.js perspective camera zoom:
-    // Default in scene.splinecode is 2.0 (causing background text to be cropped).
-    // Setting zoom to 1.35 on desktop brings "WELCOME TO ROBOTICS CLUB" fully into view with perfect margins.
-    const targetZoom = w <= 768 ? 1.05 : w <= 1100 ? 1.25 : 1.35;
+    const targetZoom = w <= 480 ? 0.78 : w <= 768 ? 0.92 : w <= 1100 ? 1.2 : 1.32;
     app._camera.zoom = targetZoom;
     if (typeof app._camera.updateProjectionMatrix === "function") {
       app._camera.updateProjectionMatrix();
@@ -163,9 +160,12 @@ export default function Hero({ isReady }) {
       forwardPointerEvent("pointermove", clientX, clientY, 0);
     };
 
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: true });
-    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    const wrapperEl = document.querySelector(`.${styles.splineWrapper}`);
+    const targetEl = wrapperEl || window;
+
+    targetEl.addEventListener("touchstart", handleTouchStart, { passive: true });
+    targetEl.addEventListener("touchmove", handleTouchMove, { passive: true });
+    targetEl.addEventListener("touchend", handleTouchEnd, { passive: true });
 
     if (typeof window !== "undefined" && window.DeviceOrientationEvent) {
       window.addEventListener("deviceorientation", handleOrientation, { passive: true });
@@ -173,9 +173,9 @@ export default function Hero({ isReady }) {
 
     return () => {
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
+      targetEl.removeEventListener("touchstart", handleTouchStart);
+      targetEl.removeEventListener("touchmove", handleTouchMove);
+      targetEl.removeEventListener("touchend", handleTouchEnd);
       if (typeof window !== "undefined" && window.DeviceOrientationEvent) {
         window.removeEventListener("deviceorientation", handleOrientation);
       }
@@ -279,12 +279,13 @@ export default function Hero({ isReady }) {
 
   // Removed old manual typewriter logic
 
-  // Static Fallback Image Node
+  // Static Fallback Image Node (uses verified local club emblem)
   const staticFallback = (
     <div className={styles.robotImageWrapper}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/media/robotics-side.png`}
-        alt="Robotics Club Robot"
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/media/logo.png`}
+        alt="Robotics Club Emblem"
         className={styles.staticRobotImage}
       />
     </div>
@@ -294,28 +295,9 @@ export default function Hero({ isReady }) {
     <section className={styles.hero} id="home">
       <div className={styles.heroContainer}>
         <div className={styles.heroContent}>
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
-            <div
-              className={styles.badge}
-              style={
-                !isRecruiting
-                  ? {
-                    borderColor: "rgba(34, 197, 94, 0.3)",
-                    backgroundColor: "rgba(34, 197, 94, 0.1)",
-                    color: "#22c55e",
-                    marginBottom: 0,
-                  }
-                  : { marginBottom: 0 }
-              }
-            >
-              <span
-                className={styles.badgeDot}
-                style={
-                  !isRecruiting
-                    ? { backgroundColor: "#22c55e", boxShadow: "0 0 8px #22c55e" }
-                    : {}
-                }
-              />
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div className={styles.badge} style={{ marginBottom: 0 }}>
+              <span className={styles.badgeDot} />
               {isRecruiting ? "Now Recruiting Members" : "Welcome Club Members"}
             </div>
           </div>
@@ -328,15 +310,15 @@ export default function Hero({ isReady }) {
 
           <div className={styles.heroCta}>
             <Link href="/join-us" className={styles.ctaPrimary}>
-              Join the Club <span>→</span>
+              Create Account <span>→</span>
             </Link>
-            <a href="#projects" className={styles.ctaSecondary}>
-              View Projects
-            </a>
+            <Link href="/login?mode=general" className={styles.ctaSecondary}>
+              General Login
+            </Link>
           </div>
 
           <Link href="/join-us" className={styles.heroShortcut}>
-            Press <span className={styles.key}>J</span> to join instantly
+            Tap <span className={styles.key}>J</span> to open General / Primary signup
           </Link>
         </div>
 
@@ -349,13 +331,16 @@ export default function Hero({ isReady }) {
               <div
                 className={styles.splineWrapper}
                 style={{
-                  // Scaled down on tablet, pointer events disabled to stop tracking
-                  transform: deviceType === "tablet" ? "scale(0.85)" : "scale(1)",
+                  transform: deviceType === "tablet" ? "scale(0.92)" : "scale(1)",
                   pointerEvents: "auto",
                   transition: "transform 0.3s ease, opacity 0.5s ease",
                   opacity: inView ? 1 : 0,
                 }}
               >
+                <div className={styles.viewfinderHud} aria-hidden="true">
+                  <span>3D UNIT // INTERACTIVE</span>
+                  <span>A-609</span>
+                </div>
                 <Spline
                   scene={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/scene.splinecode`}
                   onLoad={handleSplineLoad}

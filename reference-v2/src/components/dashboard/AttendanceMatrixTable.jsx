@@ -148,7 +148,7 @@ export default function AttendanceMatrixTable({ checkpoints = [], members = [], 
                     <td className="py-3 px-4 text-gray-500">{idx + 1}</td>
                     <td className="py-3 px-4 font-bold text-white font-inter">{row.name}</td>
                     <td className="py-3 px-4 text-cyan-400 font-semibold">{row.memberId}</td>
-                    <td className="py-3 px-4 text-purple-400 font-semibold">{row.rollNumber}</td>
+                    <td className="py-3 px-4 text-sky-400 font-semibold">{row.rollNumber}</td>
                     
                     {/* Dynamic Checkpoint Status Cells */}
                     {row.checkpointStatuses.map((cpStatus, cIdx) => (

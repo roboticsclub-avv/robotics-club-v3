@@ -3,10 +3,11 @@
 /* ========================================= */
 .container {
   margin: 0 auto;
-  padding: 2.5rem 2rem 1.5rem;
+  padding: 2.5rem 1rem 1.5rem;
   background-color: var(--bg-primary, #060913);
-  font-family: var(--font-inter), 'Rajdhani', sans-serif;
+  font-family: var(--font-inter), sans-serif;
   color: var(--text-primary, #ffffff);
+  overflow-x: hidden;
 }
 
 .sectionTitle {
@@ -64,7 +65,7 @@
     font-size: 0.84rem;
   }
 
-  .purpleText {
+  .roleAccentText {
     font-size: 0.65rem;
     letter-spacing: 1.5px;
   }
@@ -93,22 +94,22 @@
   width: 100%;
   height: 280px;
   transform-style: preserve-3d;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: 8px;
 }
 
 /* --- LAYER 1: CLEAN BACKGROUND --- */
 .cardBg {
   position: absolute;
   inset: 0;
-  border-radius: 15px;
+  border-radius: 8px;
   overflow: hidden;
-  background-color: var(--bg-secondary, #0c081d);
+  border: 1.5px solid var(--border-card);
+  background-color: var(--bg-secondary, #0f172a);
   transform-origin: center bottom;
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   z-index: 1;
   will-change: transform;
 }
@@ -155,19 +156,19 @@
   color: var(--text-primary, #ffffff);
 }
 
-.purpleText {
+.roleAccentText {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
   font-size: 0.72rem;
   font-weight: 900;
   margin-bottom: 8px;
   letter-spacing: 2px;
-  color: var(--accent-purple, #7c3aed);
+  color: var(--accent-orange, #8DB8E3);
 }
 
 .cardText p {
   margin: 0 0 12px 0;
   font-size: 0.78rem;
-  color: var(--text-secondary, #e2def2);
+  color: var(--text-secondary, #cbd5e1);
   line-height: 1.35;
   font-weight: 700;
   display: -webkit-box;
@@ -202,10 +203,10 @@
 }
 
 .viewBtn:hover {
-  background: var(--accent-purple, #7c3aed);
-  color: #ffffff;
-  border-color: var(--accent-purple, #7c3aed);
-  box-shadow: 0 0 15px var(--accent-purple-glow, rgba(124, 58, 237, 0.4));
+  background: var(--accent-steel, #8DB8E3);
+  color: #06101E;
+  border-color: var(--accent-steel, #8DB8E3);
+  box-shadow: 0 4px 14px rgba(141, 184, 227, 0.3);
 }
 
 .viewBtn:hover svg {
@@ -235,15 +236,30 @@
   transform: translateX(-2.5%) translateZ(5px) scale(1.11);
 }
 
-/* Static Label */
-.domainTitle {
-  font-family: var(--font-orbitron), 'Orbitron', sans-serif;
-  color: var(--accent-purple, #7c3aed);
-  font-size: 1.1rem;
+/* Static Label + Name below card */
+.memberMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.memberNameLabel {
+  font-family: var(--font-orbitron), sans-serif;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
   margin: 0;
-  letter-spacing: 2px;
-  font-weight: 900;
-  text-shadow: 0 0 10px var(--accent-purple-glow, rgba(124, 58, 237, 0.4));
+  letter-spacing: -0.01em;
+}
+
+.domainTitle {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  color: var(--accent-orange, #8DB8E3);
+  font-size: 0.72rem;
+  margin: 0;
+  letter-spacing: 0.1em;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -291,15 +307,16 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 2000;
   padding: 1rem;
 }
 
 .modalContent {
+  position: relative;
   display: flex;
-  width: 780px;
-  max-width: 92vw;
-  height: 480px;
+  width: 800px;
+  max-width: 94vw;
+  min-height: 480px;
   max-height: 88vh;
   background-color: var(--bg-secondary, #0b0f19);
   border-radius: 12px;
@@ -330,7 +347,7 @@
 /* Right Info Section */
 .modalRight {
   width: 58%;
-  padding: 45px 40px;
+  padding: 36px 36px 40px;
   position: relative;
   color: var(--text-primary, #ffffff);
   text-align: left;
@@ -339,18 +356,25 @@
 
 .closeBtn {
   position: absolute;
-  top: 25px;
-  right: 25px;
-  background: none;
-  border: none;
-  color: var(--text-muted, #4f5b70);
+  top: 14px;
+  right: 14px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
   cursor: pointer;
-  transition: color 0.3s ease;
-  z-index: 10;
+  transition: background 0.2s ease;
+  z-index: 30;
 }
 
 .closeBtn:hover {
-  color: var(--text-primary, #ffffff);
+  background: rgba(15, 23, 42, 0.95);
+  color: #ffffff;
 }
 
 .modalName {
@@ -365,18 +389,18 @@
 .modalRole {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
   font-size: 0.85rem;
-  color: var(--accent-purple, #7c3aed);
+  color: var(--accent-orange, #8DB8E3);
   letter-spacing: 2px;
-  margin: 0 0 30px 0;
+  margin: 0 0 24px 0;
 }
 
 .modalQuote {
-  border-left: 3px solid var(--accent-purple, #7c3aed);
+  border-left: 3px solid var(--accent-steel, #8DB8E3);
   padding-left: 15px;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-style: italic;
   color: var(--text-secondary, #b4bada);
-  margin-bottom: 35px;
+  margin-bottom: 24px;
   font-weight: 600;
 }
 
@@ -391,9 +415,9 @@
 
 .modalDesc {
   color: var(--text-secondary, #949db1);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   line-height: 1.6;
-  margin: 0 0 35px 0;
+  margin: 0 0 24px 0;
   font-weight: 600;
 }
 
@@ -404,23 +428,26 @@
 }
 
 .tag {
-  border: 1px solid var(--border-card, #2a3441);
-  border-radius: 20px;
-  padding: 8px 16px;
-  font-size: 0.8rem;
-  color: var(--text-secondary, #949db1);
-  background: var(--bg-card, rgba(255, 255, 255, 0.02));
-  font-weight: 700;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  border: 1px solid var(--border-card);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  font-weight: 600;
 }
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .grid {
-    gap: 4rem 1.5rem;
+    gap: 2.5rem 1.25rem;
   }
   .modalContent {
     flex-direction: column;
-    height: 85vh;
+    min-height: 0;
+    height: auto;
+    max-height: 88dvh;
     overflow-y: auto;
   }
   .modalLeft,
@@ -428,21 +455,41 @@
     width: 100%;
   }
   .modalLeft {
-    height: 280px;
-    min-height: 280px;
+    height: 240px;
+    min-height: 240px;
+  }
+  .modalRight {
+    padding: 22px 20px 26px;
+    overflow-y: visible;
+  }
+  .modalName {
+    font-size: 1.35rem;
   }
   .cardCutout {
-    right: -15px;
-    height: 270px;
+    right: -4px;
+    height: 255px;
     width: auto;
   }
   .cardInner {
-    height: 250px;
+    height: 240px;
+    margin-bottom: 12px;
   }
 }
 
-:global(.theme-cosmic) .purpleText,
+:global(.theme-cosmic) .roleAccentText,
 :global(.theme-cosmic) .domainTitle,
 :global(.theme-cosmic) .modalRole {
-  color: #DDD6FE;
+  color: #8DB8E3;
+}
+
+:global(.theme-deepspace) .roleAccentText,
+:global(.theme-deepspace) .domainTitle,
+:global(.theme-deepspace) .modalRole {
+  color: #8DB8E3;
+}
+
+:global(.theme-aurora) .roleAccentText,
+:global(.theme-aurora) .domainTitle,
+:global(.theme-aurora) .modalRole {
+  color: #4B7EB3;
 }

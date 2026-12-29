@@ -9,13 +9,12 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
   };
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-card)] backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 font-inter">
-      <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-4">
-        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-teal)] shadow-sm" />
-          PROJECT & RESEARCH INFORMATION
+    <div className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-7 space-y-5 font-inter">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
+        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
+          Project &amp; Research Details
         </h3>
-        <span className="text-xs sm:text-sm text-[var(--text-secondary)] font-mono">Step 1 of 3</span>
+        <span className="text-xs text-[var(--text-secondary)] font-mono">Step 1 of 3</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -32,10 +31,10 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
           <input
             type="text"
             maxLength={REQUISITION_LIMITS.PROJECT_TITLE_MAX}
-            placeholder="e.g. Autonomous Maze Solving Micromouse Robot"
+            placeholder="e.g. Autonomous Micromouse Robot"
             value={formData.project_title || ""}
             onChange={(e) => handleChange("project_title", e.target.value)}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200"
+            className="w-full min-h-[46px] bg-[var(--bg-card)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200"
           />
           {errors?.project_title && (
             <p className="text-xs sm:text-sm text-red-400 font-medium">{errors.project_title}</p>
@@ -50,10 +49,10 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
           <select
             value={formData.project_type || ""}
             onChange={(e) => handleChange("project_type", e.target.value)}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200"
+            className="w-full min-h-[46px] bg-[var(--bg-card)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200"
           >
             <option value="" disabled className="bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
-              -- Select Project Category --
+              Select category
             </option>
             {PROJECT_TYPES.map((type) => (
               <option key={type} value={type} className="bg-[var(--bg-secondary)] text-[var(--text-primary)]">
@@ -79,10 +78,10 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
           <input
             type="text"
             maxLength={REQUISITION_LIMITS.FACULTY_MENTOR_MAX}
-            placeholder="e.g. Dr. Rajesh Kumar (Dept. of Robotics)"
+            placeholder="e.g. Dr. Ravishankar P Desai"
             value={formData.faculty_mentor || ""}
             onChange={(e) => handleChange("faculty_mentor", e.target.value)}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200"
+            className="w-full min-h-[46px] bg-[var(--bg-card)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200"
           />
         </div>
 
@@ -99,10 +98,10 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
           <textarea
             rows={3}
             maxLength={REQUISITION_LIMITS.PROJECT_DESC_MAX}
-            placeholder="Provide a concise summary of the project scope, technical approach, and key milestones..."
+            placeholder="Summary of project scope, architecture, and milestones..."
             value={formData.project_desc || ""}
             onChange={(e) => handleChange("project_desc", e.target.value)}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200 resize-none"
+            className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200 resize-none"
           />
           {errors?.project_desc && (
             <p className="text-xs sm:text-sm text-red-400 font-medium">{errors.project_desc}</p>
@@ -122,10 +121,10 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
           <textarea
             rows={2}
             maxLength={REQUISITION_LIMITS.PURPOSE_MAX}
-            placeholder="Explain why these specific components are required for the project..."
+            placeholder="How these components will be used in the build..."
             value={formData.purpose || ""}
             onChange={(e) => handleChange("purpose", e.target.value)}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200 resize-none"
+            className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200 resize-none"
           />
           {errors?.purpose && (
             <p className="text-xs sm:text-sm text-red-400 font-medium">{errors.purpose}</p>
@@ -145,10 +144,10 @@ export default function ProjectDetailsSection({ formData, setFormData, errors })
           <textarea
             rows={2}
             maxLength={REQUISITION_LIMITS.EXPECTED_OUTCOME_MAX}
-            placeholder="Describe the physical deliverable or test results expected upon completion..."
+            placeholder="Working prototype, benchmark, or test deliverable..."
             value={formData.expected_outcome || ""}
             onChange={(e) => handleChange("expected_outcome", e.target.value)}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200 resize-none"
+            className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-lg px-4 py-2.5 text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)] transition duration-200 resize-none"
           />
           {errors?.expected_outcome && (
             <p className="text-xs sm:text-sm text-red-400 font-medium">{errors.expected_outcome}</p>

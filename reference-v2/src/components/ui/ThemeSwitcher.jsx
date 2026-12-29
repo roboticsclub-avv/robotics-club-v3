@@ -12,15 +12,15 @@ export default function ThemeSwitcher() {
     setTheme(themes[nextIndex]);
   };
 
-  const getThemeIcon = () => {
+  const getThemeSwatchColor = () => {
     switch (currentTheme) {
       case "theme-aurora":
-        return "🔋";
+        return "#8DB8E3";
       case "theme-deepspace":
-        return "🛸";
+        return "#8DB8E3";
       case "theme-cosmic":
       default:
-        return "🌌";
+        return "#8DB8E3";
     }
   };
 
@@ -29,7 +29,7 @@ export default function ThemeSwitcher() {
       case "theme-aurora":
         return "Aurora";
       case "theme-deepspace":
-        return "Deep Space";
+        return "Dark";
       case "theme-cosmic":
       default:
         return "Cosmic";
@@ -38,34 +38,39 @@ export default function ThemeSwitcher() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      title={`Active Theme: ${getThemeName()}`}
+      title={`Theme: ${getThemeName()} (tap to switch)`}
       style={{
-        display: "flex",
+        display: "inline-flex",
         alignItems: "center",
-        gap: "8px",
-        padding: "8px 16px",
-        borderRadius: "100px",
-        border: "1px solid var(--border-card)",
+        gap: "7px",
+        minHeight: "40px",
+        padding: "7px 12px",
+        borderRadius: "6px",
+        border: "1.5px solid var(--border-card)",
         background: "var(--bg-card)",
         color: "var(--text-primary)",
-        fontSize: "0.75rem",
+        fontFamily: "var(--font-mono), ui-monospace, monospace",
+        fontSize: "0.7rem",
         fontWeight: 700,
         textTransform: "uppercase",
         letterSpacing: "0.08em",
         cursor: "pointer",
-        transition: "all var(--transition-fast)",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.background = "var(--bg-card-hover)";
-        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.15)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = "var(--bg-card)";
-        e.currentTarget.style.borderColor = "var(--border-card)";
+        boxShadow: "2px 2px 0px var(--border-card)",
+        transition: "transform 0.12s ease, border-color 0.15s ease",
       }}
     >
-      <span>{getThemeIcon()}</span>
+      <span
+        aria-hidden="true"
+        style={{
+          width: "8px",
+          height: "8px",
+          borderRadius: "2px",
+          background: getThemeSwatchColor(),
+          display: "inline-block",
+        }}
+      />
       <span>{getThemeName()}</span>
     </button>
   );

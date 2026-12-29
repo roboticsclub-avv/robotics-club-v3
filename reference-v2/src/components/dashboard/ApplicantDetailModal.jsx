@@ -415,7 +415,7 @@ export default function ApplicantDetailModal({ applicant, onClose, onUpdateAppli
 
       {/* Image Preview Overlay Modal */}
       {showImagePreview && photoURL && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div 
             onClick={() => setShowImagePreview(false)}
             className="absolute inset-0 bg-black/90 backdrop-blur-md"
@@ -429,15 +429,11 @@ export default function ApplicantDetailModal({ applicant, onClose, onUpdateAppli
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={photoURL}
               alt={`${name}'s photo fullsize`}
               className="max-w-full max-h-[70vh] object-contain"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.style.display = "none";
-                e.target.parentNode.innerHTML = `<div class="p-12 text-center text-gray-500 font-mono text-sm">Image failed to load.</div>`;
-              }}
             />
             <div className="p-4 bg-black/40 text-center text-xs font-mono text-cyan-400 w-full border-t border-white/[0.05]">
               {name} {" // "} FULL-SIZE IMAGE PREVIEW

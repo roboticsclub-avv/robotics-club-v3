@@ -5,7 +5,7 @@
 
 .footerGrid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 1.8fr 1fr 1.1fr;
     gap: 48px;
     margin-bottom: 48px;
 }
@@ -64,8 +64,8 @@
 
 .socialIcon:hover {
     color: var(--text-primary);
-    border-color: var(--accent-purple);
-    background: rgba(124, 58, 237, 0.1);
+    border-color: var(--accent-steel);
+    background: var(--accent-steel-glow);
 }
 
 .footerColumn {
@@ -122,14 +122,41 @@
 }
 
 @media (max-width: 768px) {
+    .footer {
+        padding: 44px 0 32px;
+    }
+
     .footerGrid {
         grid-template-columns: 1fr 1fr;
-        gap: 32px;
+        gap: 28px 20px;
+        margin-bottom: 36px;
+    }
+
+    .footerBrand {
+        grid-column: 1 / -1;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .footerDescription {
+        max-width: 100%;
+    }
+
+    .socialIcon {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+    }
+
+    .footerLink {
+        padding: 4px 0;
+        display: inline-block;
     }
 
     .footerBottom {
         flex-direction: column;
-        gap: 16px;
-        text-align: center;
+        align-items: flex-start;
+        gap: 12px;
+        text-align: left;
     }
 }

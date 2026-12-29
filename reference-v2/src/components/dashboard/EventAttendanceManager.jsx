@@ -27,21 +27,17 @@ export default function EventAttendanceManager({ event, onBack }) {
   // Search & Filter for Live Feed
   const [feedSearch, setFeedSearch] = useState("");
 
-  useEffect(() => {
-    if (event?.id) {
-      loadAttendanceData();
-    }
-  }, [event?.id]);
+  const eventId = event?.id;
 
-  const loadAttendanceData = async () => {
-    if (!event?.id) return;
+  const loadAttendanceData = React.useCallback(async () => {
+    if (!eventId) return;
     setLoading(true);
     try {
       // 1. Load Checkpoints for Event
       const { data: cpData, error: cpErr } = await supabase
         .from("event_checkpoints")
         .select("*")
-        .eq("event_id", event.id)
+        .eq("event_id", eventId)
         .order("checkpoint_order", { ascending: true });
 
       if (cpErr) throw cpErr;
@@ -52,7 +48,7 @@ export default function EventAttendanceManager({ event, onBack }) {
         const { data: newCp, error: seedErr } = await supabase
           .from("event_checkpoints")
           .insert([
-            { event_id: event.id, checkpoint_name: "Checkpoint 1", checkpoint_order: 1, is_active: true }
+            { event_id: eventId, checkpoint_name: "Checkpoint 1", checkpoint_order: 1, is_active: true }
           ])
           .select()
           .single();
@@ -63,11 +59,11 @@ export default function EventAttendanceManager({ event, onBack }) {
       }
 
       setCheckpoints(cpList);
-      if (cpList.length > 0 && !selectedCheckpointId) {
-        setSelectedCheckpointId(cpList[0].id);
+      if (cpList.length > 0) {
+        setSelectedCheckpointId((prev) => prev || cpList[0].id);
       }
 
-      // 2. Load Attendance Records for Event
+      // 2. Load Attendance Records for Event (explicit FK avoids PostgREST PGRST201 ambiguity)
       const { data: attData, error: attErr } = await supabase
         .from("event_attendance")
         .select(`
@@ -77,15 +73,14 @@ export default function EventAttendanceManager({ event, onBack }) {
           member_id,
           scanned_by,
           scanned_at,
-          users ( uid, name, "memberId", roll_number, "photoURL" ),
+          users:users!event_attendance_member_id_fkey ( uid, name, "memberId", roll_number, "photoURL" ),
           event_checkpoints ( id, checkpoint_name )
         `)
-        .eq("event_id", event.id)
+        .eq("event_id", eventId)
         .order("scanned_at", { ascending: false });
 
-      if (!attErr) {
-        setAttendanceRecords(attData || []);
-      }
+      if (attErr) throw attErr;
+      setAttendanceRecords(attData || []);
 
       // 3. Load All Active Members for Matrix View
       const { data: memberData, error: memErr } = await supabase
@@ -110,7 +105,13 @@ export default function EventAttendanceManager({ event, onBack }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [eventId]);
+
+  useEffect(() => {
+    if (eventId) {
+      loadAttendanceData();
+    }
+  }, [eventId, loadAttendanceData]);
 
   // Currently Selected Checkpoint Object
   const currentCheckpoint = useMemo(() => {
@@ -259,14 +260,14 @@ export default function EventAttendanceManager({ event, onBack }) {
             onClick={handleExportExcel}
             className="px-4 py-2 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-orbitron font-bold transition-all flex items-center gap-2"
           >
-            <span>📊</span> EXPORT ATTENDANCE (.XLSX)
+            EXPORT ATTENDANCE (.XLSX)
           </button>
 
           <button
             onClick={() => setShowScanner(true)}
             className="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white border border-cyan-400/50 rounded-xl text-xs font-orbitron font-bold tracking-wider transition-all shadow-lg shadow-cyan-500/20 flex items-center gap-2"
           >
-            <span>📷</span> OPEN QR SCANNER
+            OPEN QR SCANNER
           </button>
         </div>
       </div>
@@ -303,7 +304,7 @@ export default function EventAttendanceManager({ event, onBack }) {
           <button
             type="submit"
             disabled={creatingCp || !newCpName.trim()}
-            className="px-3.5 py-1.5 bg-purple-600/30 hover:bg-purple-600/60 text-purple-300 border border-purple-500/40 rounded-lg text-xs font-orbitron font-bold transition-all disabled:opacity-50"
+            className="px-3.5 py-1.5 bg-sky-600/30 hover:bg-sky-600/60 text-sky-300 border border-sky-500/40 rounded-lg text-xs font-orbitron font-bold transition-all disabled:opacity-50"
           >
             {creatingCp ? "Adding..." : "+ Add"}
           </button>
@@ -410,7 +411,7 @@ export default function EventAttendanceManager({ event, onBack }) {
                           <div className="flex items-center gap-2 text-xs font-mono text-gray-400 flex-wrap">
                             <span className="text-cyan-400 font-semibold">{memberObj.memberId || "RC-MEMBER"}</span>
                             <span>•</span>
-                            <span className="text-purple-400 font-semibold">{memberObj.roll_number || "N/A"}</span>
+                            <span className="text-sky-400 font-semibold">{memberObj.roll_number || "N/A"}</span>
                           </div>
                         </div>
                       </div>

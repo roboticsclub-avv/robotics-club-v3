@@ -4,6 +4,7 @@ import styles from "./Events.module.css";
 import Link from "next/link";
 import TextAnimation from "./ui/scroll-text";
 import useEvents from "@/hooks/useEvents";
+import { isSafeExternalUrl } from "@/utils/constants";
 
 export default function Events() {
     const { events, loading } = useEvents();
@@ -24,23 +25,20 @@ export default function Events() {
     return (
         <section className={`section ${styles.events}`} id="events">
             <div className="container">
-                <div className={styles.eventsHeader}>
-                    <div style={{ marginBottom: "16px" }}>
-                        <TextAnimation
-                            as="span"
-                            text="Upcoming Events"
-                            classname="section-label"
-                            direction="up"
-                        />
+                <div className="section-header-editorial">
+                    <div className="section-index-row">
+                        <span className="section-index-num">03</span>
+                        <span className="section-index-rule" aria-hidden="true" />
+                        <span className="section-label">Schedule</span>
                     </div>
                     <TextAnimation
                         as="h2"
-                        text="What's happening"
+                        text="Workshops & Events"
                         classname="section-title"
                         direction="down"
                     />
-                    <p className="section-description" style={{ margin: "0 auto" }}>
-                        From workshops to hackathons, there's always something exciting on the calendar.
+                    <p className="section-description">
+                        Technical workshops, lab sprints, and competition schedules.
                     </p>
                 </div>
 
@@ -66,7 +64,7 @@ export default function Events() {
                                             <span className={styles.dateDay}>{dateInfo.day}</span>
                                         </div>
                                         <div className={styles.dateText}>
-                                            <span className={event.comingSoon ? "text-purple-400 font-bold" : ""}>
+                                            <span className={event.comingSoon ? "text-amber-500 font-bold" : ""}>
                                                 {event.comingSoon ? "COMING SOON" : dateInfo.weekday}
                                             </span>
                                             <span>{dateInfo.time}</span>
@@ -81,13 +79,19 @@ export default function Events() {
                                         </p>
                                         <div className="flex items-center gap-4 mt-2">
                                             <Link href={`/event?id=${event.id}`}
-                                                className="text-xs font-bold text-purple-400 hover:text-purple-300 transition-colors">
+                                                className="text-xs font-bold text-sky-500 hover:text-sky-400 transition-colors">
                                                 VIEW DETAILS
                                             </Link>
-                                            <a href={event.link || "#"} target="_blank" rel="noopener noreferrer"
-                                                className={`text-xs ${event.comingSoon ? "opacity-50 cursor-not-allowed" : "text-cyan-400 hover:text-cyan-300"}`}>
-                                                {event.comingSoon ? "Registrations Closed" : "Register Here"}
-                                            </a>
+                                            {!event.comingSoon && isSafeExternalUrl(event.link) ? (
+                                                <a href={event.link.trim()} target="_blank" rel="noopener noreferrer"
+                                                    className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">
+                                                    Register Here →
+                                                </a>
+                                            ) : (
+                                                <span className="text-xs opacity-60 cursor-not-allowed font-mono">
+                                                    {event.comingSoon ? "Registrations Closed" : "Details Inside"}
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
                                 </div>

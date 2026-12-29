@@ -14,6 +14,82 @@ export default function QRScannerModal({ event, checkpoint, onClose, onScanCompl
   const scannerContainerId = "html5qr-code-full-region";
   const lastScannedTokenRef = useRef(null);
   const scanCooldownTimerRef = useRef(null);
+  const processingScanRef = useRef(false);
+
+  const stopScanner = React.useCallback(async () => {
+    if (html5QrcodeRef.current) {
+      try {
+        if (html5QrcodeRef.current.isScanning) {
+          await html5QrcodeRef.current.stop();
+        }
+        await html5QrcodeRef.current.clear();
+      } catch (err) {
+        console.warn("[QRScannerModal] Cleanup warning:", err);
+      }
+    }
+  }, []);
+
+  const onScanFailure = React.useCallback(() => {
+    // Normal frame noise when no QR code is visible in the frame - ignore
+  }, []);
+
+  const eventId = event?.id;
+  const checkpointId = checkpoint?.id;
+
+  const onScanSuccess = React.useCallback(async (decodedText) => {
+    if (processingScanRef.current) return;
+
+    try {
+      let qrData = null;
+      try {
+        qrData = JSON.parse(decodedText);
+      } catch {
+        qrData = { token: decodedText };
+      }
+
+      const qrToken = qrData?.token || decodedText;
+
+      if (lastScannedTokenRef.current === qrToken) {
+        return;
+      }
+
+      lastScannedTokenRef.current = qrToken;
+      processingScanRef.current = true;
+      setProcessingScan(true);
+
+      const { data: rpcRes, error: rpcErr } = await supabase.rpc("mark_event_attendance", {
+        p_qr_token: qrToken,
+        p_event_id: eventId,
+        p_checkpoint_id: checkpointId,
+      });
+
+      if (rpcErr) {
+        setScanResult({
+          status: "ATTENDANCE_PROCESSING_ERROR",
+          message: "Database transaction error encountered while processing scan.",
+        });
+      } else {
+        setScanResult(rpcRes);
+        if (onScanComplete) onScanComplete(rpcRes);
+      }
+
+      if (scanCooldownTimerRef.current) clearTimeout(scanCooldownTimerRef.current);
+      scanCooldownTimerRef.current = setTimeout(() => {
+        setScanResult(null);
+        processingScanRef.current = false;
+        setProcessingScan(false);
+        lastScannedTokenRef.current = null;
+      }, 2500);
+    } catch (err) {
+      console.error("[QRScannerModal] Scan processing error:", err);
+      setScanResult({
+        status: "ATTENDANCE_PROCESSING_ERROR",
+        message: "Invalid QR format or processing exception.",
+      });
+      processingScanRef.current = false;
+      setProcessingScan(false);
+    }
+  }, [eventId, checkpointId, onScanComplete]);
 
   useEffect(() => {
     let isMounted = true;
@@ -50,83 +126,12 @@ export default function QRScannerModal({ event, checkpoint, onClose, onScanCompl
 
     return () => {
       isMounted = false;
+      if (scanCooldownTimerRef.current) {
+        clearTimeout(scanCooldownTimerRef.current);
+      }
       stopScanner();
     };
-  }, []);
-
-  const stopScanner = async () => {
-    if (html5QrcodeRef.current) {
-      try {
-        if (html5QrcodeRef.current.isScanning) {
-          await html5QrcodeRef.current.stop();
-        }
-        await html5QrcodeRef.current.clear();
-      } catch (err) {
-        console.warn("[QRScannerModal] Cleanup warning:", err);
-      }
-    }
-  };
-
-  const onScanFailure = (error) => {
-    // Normal frame noise when no QR code is visible in the frame - ignore
-  };
-
-  const onScanSuccess = async (decodedText) => {
-    if (processingScan) return;
-
-    try {
-      // Parse QR Payload JSON
-      let qrData = null;
-      try {
-        qrData = JSON.parse(decodedText);
-      } catch (e) {
-        // Fallback for raw token string
-        qrData = { token: decodedText };
-      }
-
-      const qrToken = qrData?.token || decodedText;
-
-      // Cooldown prevention for exact same token scanned twice in 3 seconds
-      if (lastScannedTokenRef.current === qrToken) {
-        return;
-      }
-
-      lastScannedTokenRef.current = qrToken;
-      setProcessingScan(true);
-
-      // Execute Atomic Database RPC call
-      const { data: rpcRes, error: rpcErr } = await supabase.rpc("mark_event_attendance", {
-        p_qr_token: qrToken,
-        p_event_id: event.id,
-        p_checkpoint_id: checkpoint.id,
-      });
-
-      if (rpcErr) {
-        setScanResult({
-          status: "ATTENDANCE_PROCESSING_ERROR",
-          message: "Database transaction error encountered while processing scan.",
-        });
-      } else {
-        setScanResult(rpcRes);
-        if (onScanComplete) onScanComplete(rpcRes);
-      }
-
-      // Auto clear feedback after 2.5s and reset cooldown to allow scanning next person
-      if (scanCooldownTimerRef.current) clearTimeout(scanCooldownTimerRef.current);
-      scanCooldownTimerRef.current = setTimeout(() => {
-        setScanResult(null);
-        setProcessingScan(false);
-        lastScannedTokenRef.current = null;
-      }, 2500);
-    } catch (err) {
-      console.error("[QRScannerModal] Scan processing error:", err);
-      setScanResult({
-        status: "ATTENDANCE_PROCESSING_ERROR",
-        message: "Invalid QR format or processing exception.",
-      });
-      setProcessingScan(false);
-    }
-  };
+  }, [onScanSuccess, onScanFailure, stopScanner]);
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md font-inter animate-fade-in">
@@ -141,7 +146,7 @@ export default function QRScannerModal({ event, checkpoint, onClose, onScanCompl
             <h3 className="text-base font-extrabold font-orbitron text-white mt-2">
               {event?.title || "Event Attendance"}
             </h3>
-            <p className="text-xs font-mono text-purple-400">
+            <p className="text-xs font-mono text-sky-400">
               Active Checkpoint: <strong className="text-white">{checkpoint?.checkpoint_name}</strong>
             </p>
           </div>
@@ -167,7 +172,7 @@ export default function QRScannerModal({ event, checkpoint, onClose, onScanCompl
           </div>
 
           {processingScan && (
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-xs flex items-center justify-center text-cyan-400 font-mono text-xs font-bold animate-pulse">
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center text-cyan-400 font-mono text-xs font-bold animate-pulse">
               Processing scan...
             </div>
           )}
@@ -193,9 +198,9 @@ export default function QRScannerModal({ event, checkpoint, onClose, onScanCompl
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="font-orbitron font-extrabold uppercase text-xs tracking-wider flex items-center gap-2">
                 {scanResult.status === "RECORDED" && <span>✓ ATTENDANCE RECORDED</span>}
-                {scanResult.status === "ALREADY_MARKED" && <span>⚠️ ALREADY MARKED</span>}
+                {scanResult.status === "ALREADY_MARKED" && <span>ALREADY MARKED</span>}
                 {scanResult.status !== "RECORDED" && scanResult.status !== "ALREADY_MARKED" && (
-                  <span>❌ SCAN REJECTED</span>
+                  <span>SCAN REJECTED</span>
                 )}
               </span>
 
@@ -231,7 +236,7 @@ export default function QRScannerModal({ event, checkpoint, onClose, onScanCompl
                   <div className="flex items-center gap-2 text-[10px] text-gray-300 flex-wrap">
                     <span>RC ID: <strong className="text-cyan-300">{scanResult.member_id || "N/A"}</strong></span>
                     <span>•</span>
-                    <span>Roll: <strong className="text-purple-300">{scanResult.roll_number || "N/A"}</strong></span>
+                    <span>Roll: <strong className="text-sky-300">{scanResult.roll_number || "N/A"}</strong></span>
                   </div>
                 </div>
               </div>

@@ -9,7 +9,7 @@ import ProfileHardwareSection from "./ProfileHardwareSection";
 import ProfileAttendanceHistory from "./ProfileAttendanceHistory";
 
 export default function ProfileDrawer({ isOpen, onClose }) {
-  const { user, profile, logout } = useAuth();
+  const { user, profile, logout, refreshProfile } = useAuth();
 
   // Active Internal Tab: "overview" | "qr" | "edit" | "password" | "hardware"
   const [activeTab, setActiveTab] = useState("overview");
@@ -63,26 +63,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Load Profile & Allocations
-  useEffect(() => {
-    if (isOpen && user) {
-      fetchUserHardware();
-    }
-    if (profile) {
-      setEditForm({
-        name: profile.name || "",
-        phone: profile.phone || "",
-        branch: profile.branch || "",
-        year: profile.year || "",
-        section: profile.section || "",
-        interests: profile.interests || "",
-        reason: profile.reason || "",
-        photoURL: profile.photoURL || "",
-      });
-    }
-  }, [isOpen, user, profile]);
-
-  const fetchUserHardware = async () => {
+  const fetchUserHardware = React.useCallback(async () => {
     if (!user) return;
     setLoadingHardware(true);
     try {
@@ -105,7 +86,27 @@ export default function ProfileDrawer({ isOpen, onClose }) {
     } finally {
       setLoadingHardware(false);
     }
-  };
+  }, [user]);
+
+  // Load Profile & Allocations
+  useEffect(() => {
+    if (isOpen && user) {
+      fetchUserHardware();
+    }
+    if (profile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEditForm({
+        name: profile.name || "",
+        phone: profile.phone || "",
+        branch: profile.branch || "",
+        year: profile.year || "",
+        section: profile.section || "",
+        interests: profile.interests || "",
+        reason: profile.reason || "",
+        photoURL: profile.photoURL || "",
+      });
+    }
+  }, [isOpen, user, profile, fetchUserHardware]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -151,8 +152,8 @@ export default function ProfileDrawer({ isOpen, onClose }) {
 
       if (error) throw error;
 
-      if (profile) {
-        Object.assign(profile, updatePayload);
+      if (typeof refreshProfile === "function") {
+        await refreshProfile();
       }
 
       setActionMsg("Profile updated successfully!");
@@ -237,7 +238,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
         {/* Top Header Bar */}
         <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[var(--accent-purple-glow)] border border-[var(--accent-purple)]/40 flex items-center justify-center font-orbitron requisition-accent font-black text-sm">
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-steel-glow)] border border-[var(--accent-steel)]/40 flex items-center justify-center font-orbitron requisition-accent font-black text-sm">
               R
             </div>
             <div>
@@ -264,11 +265,11 @@ export default function ProfileDrawer({ isOpen, onClose }) {
 
           {/* DIGITAL RC IDENTITY BADGE HEADER */}
           <div className="glass-card rounded-3xl p-5 border-[var(--border-card)] space-y-4 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent-purple-glow)] rounded-full blur-2xl pointer-events-none opacity-50" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent-steel-glow)] rounded-full blur-2xl pointer-events-none opacity-50" />
 
             <div className="flex items-center gap-4 relative z-10">
               <div className="relative shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[var(--bg-secondary)] border-2 border-[var(--accent-purple)] flex items-center justify-center shadow-lg">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[var(--bg-secondary)] border-2 border-[var(--accent-steel)] flex items-center justify-center shadow-lg">
                   {profile.photoURL ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -344,7 +345,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-1.5 rounded-xl border whitespace-nowrap transition-all ${activeTab === tab.id
-                  ? "bg-[var(--accent-purple)] text-white border-[var(--accent-purple)] font-bold"
+                  ? "bg-[var(--accent-steel)] text-white border-[var(--accent-steel)] font-bold"
                   : "bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-card)] hover:text-[var(--text-primary)]"
                   }`}
               >
@@ -419,7 +420,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                     required
                     value={editForm.name}
                     onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)]"
+                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
                   />
                 </div>
 
@@ -432,7 +433,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                       type="tel"
                       value={editForm.phone}
                       onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] font-mono focus:outline-none focus:border-[var(--accent-purple)]"
+                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] font-mono focus:outline-none focus:border-[var(--accent-steel)]"
                     />
                   </div>
 
@@ -444,7 +445,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                       type="text"
                       value={editForm.branch}
                       onChange={(e) => setEditForm({ ...editForm, branch: e.target.value })}
-                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)]"
+                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
                     />
                   </div>
                 </div>
@@ -458,7 +459,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                       type="text"
                       value={editForm.year}
                       onChange={(e) => setEditForm({ ...editForm, year: e.target.value })}
-                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)]"
+                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
                     />
                   </div>
 
@@ -470,7 +471,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                       type="text"
                       value={editForm.section}
                       onChange={(e) => setEditForm({ ...editForm, section: e.target.value })}
-                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] font-mono focus:outline-none focus:border-[var(--accent-purple)]"
+                      className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] font-mono focus:outline-none focus:border-[var(--accent-steel)]"
                     />
                   </div>
                 </div>
@@ -487,7 +488,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                         setSelectedFile(e.target.files[0]);
                       }
                     }}
-                    className="w-full text-xs text-[var(--text-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-[var(--accent-purple-glow)] file:requisition-accent hover:file:brightness-110 cursor-pointer"
+                    className="w-full text-xs text-[var(--text-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-[var(--accent-steel-glow)] file:requisition-accent hover:file:brightness-110 cursor-pointer"
                   />
                 </div>
 
@@ -499,7 +500,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                     type="text"
                     value={editForm.interests}
                     onChange={(e) => setEditForm({ ...editForm, interests: e.target.value })}
-                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)]"
+                    className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
                   />
                 </div>
               </div>
@@ -508,7 +509,7 @@ export default function ProfileDrawer({ isOpen, onClose }) {
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="w-full py-2.5 bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all disabled:opacity-50"
+                  className="w-full py-2.5 bg-[var(--accent-steel)] hover:brightness-110 text-white font-orbitron font-bold text-xs rounded-xl tracking-wider transition-all disabled:opacity-50"
                 >
                   {savingProfile ? "Saving Profile..." : "Save Profile Changes"}
                 </button>

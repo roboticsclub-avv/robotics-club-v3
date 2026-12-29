@@ -75,8 +75,8 @@ export default function GlobalAlertContainer() {
             <div style={{
               ...styles.topGradient,
               background: config.type === "confirm" 
-                ? "linear-gradient(90deg, #7c3aed 0%, var(--accent-orange) 100%)" 
-                : "linear-gradient(90deg, var(--accent-orange) 0%, #ff8255 100%)"
+                ? "linear-gradient(90deg, #3E78AA 0%, #669FD1 100%)" 
+                : "linear-gradient(90deg, var(--accent-orange) 0%, #669FD1 100%)"
             }} />
 
             {/* Inner Content */}
@@ -84,11 +84,11 @@ export default function GlobalAlertContainer() {
               {/* Icon Container */}
               <div style={{
                 ...styles.iconContainer,
-                background: config.type === "confirm" ? "rgba(124, 58, 237, 0.1)" : "rgba(255, 107, 53, 0.1)",
-                borderColor: config.type === "confirm" ? "rgba(124, 58, 237, 0.2)" : "rgba(255, 107, 53, 0.2)"
+                background: "rgba(62, 120, 170, 0.14)",
+                borderColor: "rgba(62, 120, 170, 0.28)"
               }}>
                 {config.type === "confirm" ? (
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E78AA" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
                     <line x1="12" y1="17" x2="12.01" y2="17" />

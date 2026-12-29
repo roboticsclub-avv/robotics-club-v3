@@ -45,13 +45,13 @@ export default function ProfileHardwareSection({ allocations = [], onRefresh }) 
     <div className="space-y-4 font-inter">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--accent-teal)] flex items-center gap-2">
-          <span>🔧</span> MY BORROWED HARDWARE ({activeAllocations.length})
+          MY BORROWED HARDWARE ({activeAllocations.length})
         </h3>
         <button
           onClick={onRefresh}
           className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition font-mono"
         >
-          🔄 Refresh
+          Refresh
         </button>
       </div>
 

@@ -411,14 +411,14 @@ export default function TeamTab() {
                             className="w-10 h-10 rounded-full object-cover border border-white/10 shadow-lg shrink-0"
                             onError={(e) => {
                               e.target.onerror = null;
-                              e.target.src = "/media/placeholder.jpg";
+                              e.target.src = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/media/logo.png`;
                             }}
                           />
                           <div>
                             <div className="font-bold text-white uppercase text-xs">
                               {member.name}
                             </div>
-                            <div className={`text-[10px] font-mono mt-0.5 ${member.type === 'faculty' ? 'text-purple-400 font-bold' : 'text-gray-500'}`}>
+                            <div className={`text-[10px] font-mono mt-0.5 ${member.type === 'faculty' ? 'text-sky-400 font-bold' : 'text-gray-500'}`}>
                               {member.role} {member.type === 'faculty' && " (Faculty)"}
                             </div>
                           </div>

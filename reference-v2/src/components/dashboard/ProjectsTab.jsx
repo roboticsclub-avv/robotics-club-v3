@@ -5,12 +5,12 @@ import { supabase } from "@/lib/supabase";
 import useAuth from "@/hooks/useAuth";
 import { showAlert, showConfirm } from "@/lib/alert-store";
 
-const TAG_STYLES = ["tagPurple", "tagTeal", "tagOrange"];
+const TAG_STYLES = ["tagSteel", "tagTeal", "tagOrange"];
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp"];
 const PROJECT_BUCKET = "project-images";
-const ADMIN_ROLES = ["admin", "technical", "ops", "data", "secretary"];
+const ADMIN_ROLES = ["admin", "technical", "ops", "data", "secretary", "media", "it"];
 
 export default function ProjectsTab() {
     const { user, profile } = useAuth();
@@ -191,7 +191,7 @@ export default function ProjectsTab() {
 
             const dataToSave = {
                 title: formData.title,
-                emoji: "🤖",
+                emoji: "",
                 image_url: finalImageUrl,
                 description: formData.description,
                 tags: parsedTags,
@@ -430,7 +430,7 @@ export default function ProjectsTab() {
                                                         />
                                                     ) : (
                                                         <span className="text-base" title="No photo uploaded">
-                                                            {item.emoji || "🤖"}
+                                                            {item.emoji || "HW"}
                                                         </span>
                                                     )}
                                                 </div>

@@ -1,7 +1,7 @@
 .container {
   font-family: var(--font-orbitron), sans-serif;
   font-weight: 900;
-  font-size: clamp(2rem, 5vw, 4rem);
+  font-size: clamp(1.85rem, 5vw, 4rem);
   line-height: 1.2;
   display: flex;
   flex-direction: column;
@@ -13,18 +13,27 @@
   display: block;
   min-height: 1.2em;
   white-space: pre-wrap;
+  color: var(--text-primary);
 }
 
-/* Third line specific styling */
+/* Third line theme-matched gradient (Zero Purple: Cosmic Blue, Aurora Emerald/Teal/Blue, Dark Light-Red) */
 .gradientLine {
-  background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+  background: linear-gradient(135deg, var(--accent-orange), var(--accent-cyan));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   color: transparent;
 }
 
-/* Glitch effects */
+:global(.theme-aurora) .gradientLine {
+  background: linear-gradient(135deg, #4B7EB3, #6E9FD0, #8DB8E3);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glitch effects on erase transition */
 .glitchActive {
   animation: shake 0.15s infinite;
 }
@@ -45,16 +54,16 @@
 }
 
 .glitchActive .line::before {
-  color: #ff00ff; /* Magenta */
-  -webkit-text-fill-color: #ff00ff;
+  color: var(--accent-orange);
+  -webkit-text-fill-color: var(--accent-orange);
   z-index: -1;
   transform: translateX(4px);
   animation: glitch-anim-1 0.2s infinite linear alternate-reverse;
 }
 
 .glitchActive .line::after {
-  color: #06b6d4; /* Cyan */
-  -webkit-text-fill-color: #06b6d4;
+  color: var(--accent-cyan);
+  -webkit-text-fill-color: var(--accent-cyan);
   z-index: -2;
   transform: translateX(-4px);
   animation: glitch-anim-2 0.25s infinite linear alternate-reverse;

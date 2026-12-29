@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 export default function FormProgress({ currentStep, totalSteps }) {
   const percentage = ((currentStep - 1) / (totalSteps - 1)) * 100;
@@ -9,41 +10,45 @@ export default function FormProgress({ currentStep, totalSteps }) {
     <div
       className="w-full sticky top-0 z-20"
       style={{
-        background: "rgba(10, 10, 10, 0.85)",
-        backdropFilter: "blur(16px)",
+        background: "var(--bg-secondary)",
         borderBottom: "1px solid var(--border-subtle)",
       }}
     >
-      {/* Glowing progress bar */}
+      {/* Solid architectural progress bar */}
       <div className="w-full h-[2px] relative" style={{ background: "var(--border-subtle)" }}>
         <div
-          className="h-full transition-all duration-700 ease-out"
+          className="h-full transition-all duration-500 ease-out"
           style={{
             width: `${percentage}%`,
-            background: "linear-gradient(90deg, var(--accent-purple), var(--accent-teal))",
-            boxShadow: "0 0 12px var(--accent-teal-glow)",
+            background: "var(--accent-orange)",
           }}
         />
       </div>
 
       {/* Step info row */}
-      <div className="flex justify-between items-center px-6 py-3">
-        <div className="flex items-center gap-2">
-          <div
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ background: "var(--accent-teal)" }}
-          />
-          <span className="text-xs font-mono uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
-            ARC // RECRUITMENT
+      <div className="flex justify-between items-center px-4 sm:px-6 py-3">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="md:hidden text-xs font-orbitron font-bold tracking-wider hover:opacity-80 transition-opacity"
+            style={{ color: "var(--text-primary)" }}
+          >
+            ← ROBOTICS CLUB
+          </Link>
+          <span
+            className="hidden md:inline text-xs font-mono uppercase tracking-widest"
+            style={{ color: "var(--text-muted)" }}
+          >
+            Primary Member Application
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <span className="text-xs font-mono" style={{ color: "var(--text-muted)" }}>
-            STEP
+            Step
           </span>
           <span
             className="font-orbitron font-bold text-sm tabular-nums"
-            style={{ color: "var(--accent-teal)" }}
+            style={{ color: "var(--accent-orange)" }}
           >
             {String(currentStep).padStart(2, "0")}
           </span>

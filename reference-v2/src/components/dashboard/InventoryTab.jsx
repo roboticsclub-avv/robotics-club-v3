@@ -115,7 +115,11 @@ export default function InventoryTab() {
             };
 
             if (editingId) {
-                dataToSave.availableQuantity = totalQty;
+                const existingItem = inventory.find((item) => item.id === editingId);
+                const currentlyIssued = existingItem
+                    ? Math.max(0, (existingItem.totalQuantity ?? 0) - (existingItem.availableQuantity ?? existingItem.totalQuantity ?? 0))
+                    : 0;
+                dataToSave.availableQuantity = Math.max(0, totalQty - currentlyIssued);
                 const { error } = await supabase
                     .from('hardware')
                     .update(dataToSave)

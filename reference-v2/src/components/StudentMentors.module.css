@@ -45,11 +45,11 @@
   width: 100%;
   min-height: 340px;
   max-height: 380px;
-  background-color: var(--bg-secondary, #0b0f19);
-  border-radius: 12px;
+  background-color: var(--bg-card);
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
-  border: 1px solid var(--border-card, rgba(255,255,255,0.08));
+  border: 1.5px solid var(--border-card);
+  box-shadow: 4px 4px 0px var(--border-card);
 }
 
 /* Left Photo Section */
@@ -103,18 +103,18 @@
 .role {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
   font-size: 0.7rem;
-  color: var(--accent-purple, #7c3aed);
+  color: var(--accent-orange, #8DB8E3);
   letter-spacing: 2px;
   margin: 0 0 10px 0;
   text-transform: uppercase;
 }
 
 .quote {
-  border-left: 3px solid var(--accent-purple, #7c3aed);
+  border-left: 3px solid var(--accent-steel, #8DB8E3);
   padding-left: 10px;
   font-size: 0.85rem;
   font-style: italic;
-  color: var(--text-secondary, #b4bada);
+  color: var(--text-secondary, #94a3b8);
   margin-bottom: 10px;
   font-weight: 600;
 }
@@ -143,13 +143,14 @@
 }
 
 .tag {
-  border: 1px solid var(--border-card, #2a3441);
-  border-radius: 20px;
-  padding: 4px 10px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  border: 1px solid var(--border-card);
+  border-radius: 4px;
+  padding: 4px 9px;
   font-size: 0.68rem;
-  color: var(--text-secondary, #949db1);
-  background: var(--bg-card, rgba(255, 255, 255, 0.02));
-  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  font-weight: 600;
 }
 
 /* Responsive adjustments */
@@ -162,29 +163,31 @@
   .cardLeft,
   .cardRight {
     width: 100%;
+    min-width: 100%;
   }
   .cardLeft {
-    height: clamp(280px, 82vw, 360px);
+    aspect-ratio: 4 / 4.2;
+    max-height: 340px;
     min-height: 0;
   }
   .photo {
-    object-fit: contain;
-    object-position: center;
-    background-color: #e0e2d8;
+    object-fit: cover;
+    object-position: center 15%;
   }
   .cardRight {
-    padding: 14px 16px 16px;
+    padding: 20px 18px 22px;
   }
   .name {
-    font-size: 0.95rem;
+    font-size: 1.1rem;
   }
   .desc {
-    font-size: 0.76rem;
-    margin-bottom: 10px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin-bottom: 12px;
   }
   .quote {
-    font-size: 0.8rem;
-    margin-bottom: 10px;
+    font-size: 0.86rem;
+    margin-bottom: 12px;
   }
 }
 
@@ -194,5 +197,13 @@
 }
 
 :global(.theme-cosmic) .role {
-  color: #DDD6FE;
+  color: #8DB8E3;
+}
+
+:global(.theme-deepspace) .role {
+  color: #8DB8E3;
+}
+
+:global(.theme-aurora) .role {
+  color: #4B7EB3;
 }

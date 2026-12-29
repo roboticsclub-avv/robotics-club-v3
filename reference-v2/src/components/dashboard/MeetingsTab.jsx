@@ -280,21 +280,21 @@ export default function MeetingsTab() {
                     onClick={() => { setSelectedMeeting(null); setActiveSection("meetings"); }}
                     className={`px-4 py-2 rounded-lg font-bold text-xs md:text-sm transition-all ${
                         activeSection === "meetings" && !selectedMeeting
-                            ? "bg-purple-600/30 text-purple-400 border border-purple-600/50"
+                            ? "bg-sky-600/30 text-sky-400 border border-sky-600/50"
                             : "glass-card text-slate-400 hover:text-white"
                     }`}
                 >
-                    📅 MANAGE MEETINGS
+                    MANAGE MEETINGS
                 </button>
                 <button
                     onClick={() => { setSelectedMeeting(null); setActiveSection("mails"); }}
                     className={`px-4 py-2 rounded-lg font-bold text-xs md:text-sm transition-all ${
                         activeSection === "mails"
-                            ? "bg-purple-600/30 text-purple-400 border border-purple-600/50"
+                            ? "bg-sky-600/30 text-sky-400 border border-sky-600/50"
                             : "glass-card text-slate-400 hover:text-white"
                     }`}
                 >
-                    ✉️ CLUB ANNOUNCEMENTS (MAILS)
+                    CLUB ANNOUNCEMENTS (MAILS)
                 </button>
             </div>
 
@@ -303,7 +303,7 @@ export default function MeetingsTab() {
                 <div className="glass-card p-6 mb-8 animate-fade-in">
                     <div className="flex justify-between items-center mb-6 border-b border-slate-700 pb-3">
                         <div>
-                            <span className="text-xs font-mono text-purple-400 uppercase tracking-wider">HOSTING MEETING DETAILS</span>
+                            <span className="text-xs font-mono text-sky-400 uppercase tracking-wider">HOSTING MEETING DETAILS</span>
                             <h3 className="text-xl font-bold text-white mt-1">{selectedMeeting.title}</h3>
                             <p className="text-xs text-slate-400">{selectedMeeting.date} @ {selectedMeeting.time}</p>
                         </div>
@@ -349,7 +349,7 @@ export default function MeetingsTab() {
                                                         type="checkbox"
                                                         checked={isAttended}
                                                         onChange={(e) => handleToggleAttendance(member.uid, e.target.checked)}
-                                                        className="w-4 h-4 accent-purple-600 rounded bg-slate-950"
+                                                        className="w-4 h-4 accent-sky-600 rounded bg-slate-950"
                                                     />
                                                     <span className={`text-xs font-bold ${isAttended ? 'text-green-400' : 'text-slate-500'}`}>
                                                         {isAttended ? 'ATTENDED' : 'ABSENT'}
@@ -394,7 +394,7 @@ export default function MeetingsTab() {
                                                     <button
                                                         onClick={() => handleUpdatePoints(member.uid, editState.change, editState.reason)}
                                                         disabled={actionLoading}
-                                                        className="px-2.5 py-1 text-xs bg-purple-600 hover:bg-purple-500 text-white rounded font-bold transition-all"
+                                                        className="px-2.5 py-1 text-xs bg-sky-600 hover:bg-sky-500 text-white rounded font-bold transition-all"
                                                     >
                                                         APPLY
                                                     </button>
@@ -461,7 +461,7 @@ export default function MeetingsTab() {
                             <button
                                 type="submit"
                                 disabled={actionLoading}
-                                className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-orange-500 text-white rounded font-bold transition-all shadow-md"
+                                className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition-all shadow-md"
                             >
                                 SCHEDULE MEETING
                             </button>
@@ -481,11 +481,11 @@ export default function MeetingsTab() {
                                     <div key={m.id} className="p-5 bg-slate-950/60 border border-slate-800 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-slate-700 transition-all">
                                         <div className="max-w-xl">
                                             <div className="flex items-center gap-2.5">
-                                                <span className="text-xs px-2 py-0.5 bg-purple-600/10 text-purple-400 border border-purple-600/30 rounded font-bold font-mono">
-                                                    📅 {m.date}
+                                                <span className="text-xs px-2 py-0.5 bg-sky-600/10 text-sky-400 border border-sky-600/30 rounded font-bold font-mono">
+                                                    {m.date}
                                                 </span>
                                                 <span className="text-xs px-2 py-0.5 bg-slate-900 text-slate-400 border border-slate-800 rounded font-mono">
-                                                    🕒 {m.time}
+                                                    {m.time}
                                                 </span>
                                             </div>
                                             <h4 className="text-base font-bold text-white mt-2.5">{m.title}</h4>
@@ -497,7 +497,7 @@ export default function MeetingsTab() {
                                         <div className="flex gap-2">
                                             <button
                                                 onClick={() => setSelectedMeeting(m)}
-                                                className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded text-xs font-bold transition-all"
+                                                className="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition-all"
                                             >
                                                 ATTENDANCE & POINTS
                                             </button>
@@ -562,7 +562,7 @@ export default function MeetingsTab() {
                             <button
                                 type="submit"
                                 disabled={actionLoading}
-                                className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-orange-500 text-white rounded font-bold transition-all shadow-md"
+                                className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded font-bold transition-all shadow-md"
                             >
                                 PUBLISH ANNOUNCEMENT
                             </button>
@@ -582,8 +582,8 @@ export default function MeetingsTab() {
                                     <div key={mail.id} className="p-5 bg-slate-950/60 border border-slate-800 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-slate-700 transition-all">
                                         <div className="max-w-xl">
                                             <div className="flex items-center gap-2.5">
-                                                <span className="text-xs px-2 py-0.5 bg-orange-600/10 text-orange-400 border border-orange-600/30 rounded font-bold font-mono">
-                                                    📢 {mail.date}
+                                                <span className="text-xs px-2 py-0.5 bg-blue-600/10 text-blue-400 border border-blue-600/30 rounded font-bold font-mono">
+                                                    {mail.date}
                                                 </span>
                                                 <span className="text-xs px-2 py-0.5 bg-slate-900 text-slate-400 border border-slate-800 rounded font-bold font-mono uppercase">
                                                     TARGET: {mail.target}

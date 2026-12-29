@@ -5,13 +5,13 @@ import styles from "./GlitchTypewriter.module.css";
 
 const SETS = [
   ["INNOVATE.", "BUILD.", "INSPIRE."],
-  ["CODE.", "CONSTRUCT.", "CONQUER."]
+  ["CODE.", "CONSTRUCT.", "CONQUER."],
 ];
 
 export default function GlitchTypewriter() {
   const [setIndex, setSetIndex] = useState(0);
   const [texts, setTexts] = useState(["", "", ""]);
-  const [phase, setPhase] = useState("type1"); 
+  const [phase, setPhase] = useState("type1");
   const [isGlitching, setIsGlitching] = useState(false);
 
   useEffect(() => {
@@ -53,10 +53,11 @@ export default function GlitchTypewriter() {
           setTexts([
             texts[0].slice(0, Math.max(0, texts[0].length - 1)),
             texts[1].slice(0, Math.max(0, texts[1].length - 1)),
-            texts[2].slice(0, Math.max(0, texts[2].length - 1))
+            texts[2].slice(0, Math.max(0, texts[2].length - 1)),
           ]);
         }, 50);
       } else {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsGlitching(false);
         timeout = setTimeout(() => setPhase("transition"), 0);
       }
@@ -71,7 +72,10 @@ export default function GlitchTypewriter() {
   }, [texts, phase, setIndex]);
 
   return (
-    <div className={`${styles.container} ${isGlitching ? styles.glitchActive : ""}`}>
+    <h1
+      className={`${styles.container} ${isGlitching ? styles.glitchActive : ""}`}
+      aria-label={SETS[setIndex].join(" ")}
+    >
       <span className={styles.line} data-text={texts[0]}>
         {texts[0]}
       </span>
@@ -81,6 +85,6 @@ export default function GlitchTypewriter() {
       <span className={`${styles.line} ${styles.gradientLine}`} data-text={texts[2]}>
         {texts[2]}
       </span>
-    </div>
+    </h1>
   );
 }

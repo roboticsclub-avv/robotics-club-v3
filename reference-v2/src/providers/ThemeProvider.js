@@ -10,7 +10,7 @@ export default function ThemeProvider({ children }) {
     // On first mount, also read localStorage directly to avoid flash before Zustand hydrates
     const stored = (() => {
       try {
-        const raw = localStorage.getItem("rc-theme");
+        const raw = localStorage.getItem("rc-theme-v3");
         if (raw) return JSON.parse(raw)?.state?.theme;
       } catch {}
       return null;

@@ -23,13 +23,11 @@ export default function FacultyMembers() {
 
         {/* Right Info Section */}
         <div className={styles.cardRight}>
-          <div className={styles.watermark}>R</div>
-          
           <h3 className={styles.name}>DR. RAVISHANKAR P DESAI</h3>
           <p className={styles.role}>FACULTY MENTOR</p>
 
           <blockquote className={styles.quote}>
-            "Guiding the next generation of innovators."
+            &ldquo;Guiding the next generation of innovators.&rdquo;
           </blockquote>
 
           <h4 className={styles.subsectionTitle}>BIO</h4>
@@ -41,8 +39,7 @@ export default function FacultyMembers() {
           <div className={styles.tags}>
             <span className={styles.tag}>Control Systems</span>
             <span className={styles.tag}>AI/ML & RL for Autonomous Robot</span>
-            <span className={styles.tag}>Control of Autonomous (Marine</span>
-            <span className={styles.tag}>Aerial and Ground) Vehicles</span>
+            <span className={styles.tag}>Control of Autonomous (Marine, Aerial and Ground) Vehicles</span>
             <span className={styles.tag}>Process and Biomedical Instrumentation</span>
             <span className={styles.tag}>Underwater and Medical Image Processing</span>
           </div>

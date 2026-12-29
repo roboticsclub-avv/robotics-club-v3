@@ -27,14 +27,17 @@ jobs:
         with:
           node-version: "22"
       - name: Install dependencies
-        run: npm install
+        run: npm ci
+        working-directory: ./reference-v2
+      - name: Run ESLint
+        run: npm run lint
         working-directory: ./reference-v2
       - name: Build with Next.js
         run: npm run build
         working-directory: ./reference-v2
         env:
-          NEXT_PUBLIC_SUPABASE_URL: "https://eeseizfyjbuleedynhlx.supabase.co"
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_Xfn6NxvniDvcmCZs1KkYbA_IESdYLc2"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://eeseizfyjbuleedynhlx.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_Xfn6NxvniDvcmCZs1KkYbA_IESdYLc2' }}
           NEXT_PUBLIC_BASE_PATH: "/robotics-club-v3"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

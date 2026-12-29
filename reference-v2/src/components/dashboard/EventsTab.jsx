@@ -314,7 +314,7 @@ export default function EventsTab() {
                     
                     {/* Coming soon indicator */}
                     {event.comingSoon && (
-                      <div className="absolute top-3 right-3 bg-purple-500 text-white font-orbitron font-bold text-[9px] px-2 py-0.5 rounded tracking-widest uppercase shadow-[0_0_10px_rgba(124,58,237,0.5)]">
+                      <div className="absolute top-3 right-3 bg-sky-500 text-white font-orbitron font-bold text-[9px] px-2 py-0.5 rounded tracking-widest uppercase shadow-[0_0_10px_rgba(2, 132, 199,0.5)]">
                         Coming Soon
                       </div>
                     )}

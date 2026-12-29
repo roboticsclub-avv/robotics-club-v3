@@ -9,6 +9,7 @@ export default function GlobalBackground() {
 
   return (
     <div
+      aria-hidden="true"
       style={{
         position: "fixed",
         top: 0,
@@ -17,7 +18,8 @@ export default function GlobalBackground() {
         height: "100vh",
         zIndex: -1,
         pointerEvents: "none",
-        overflow: "hidden"
+        overflow: "hidden",
+        backgroundColor: "#040712",
       }}
     >
       <video
@@ -33,7 +35,16 @@ export default function GlobalBackground() {
           left: 0,
           width: "100%",
           height: "100%",
-          objectFit: "cover"
+          objectFit: "cover",
+        }}
+      />
+      {/* Subtle dark vignette + cosmic blue horizon tint for high text legibility */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "radial-gradient(circle at 82% 16%, rgba(141, 184, 227, 0.15) 0%, transparent 48%), linear-gradient(180deg, rgba(4, 7, 18, 0.25) 0%, rgba(4, 7, 18, 0.52) 100%)",
         }}
       />
     </div>

@@ -61,7 +61,7 @@ export default function ExtensionRequestModal({ request, user, onClose, onSucces
 
         <div className="border-b border-[var(--border-subtle)] pb-3">
           <h3 className="font-orbitron text-sm font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent-purple)]" />
+            <span className="w-2 h-2 rounded-full bg-[var(--accent-steel)]" />
             REQUEST BORROW EXTENSION
           </h3>
           <p className="text-xs text-[var(--text-secondary)] mt-1 font-mono">
@@ -97,7 +97,7 @@ export default function ExtensionRequestModal({ request, user, onClose, onSucces
               min={minDate}
               value={newReturnDate}
               onChange={(e) => setNewReturnDate(e.target.value)}
-              className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)]"
+              className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
             />
           </div>
 
@@ -110,7 +110,7 @@ export default function ExtensionRequestModal({ request, user, onClose, onSucces
               placeholder="Explain why extra time is required to complete testing or project milestones..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] resize-none"
+              className="w-full bg-[var(--bg-card)] border border-[var(--border-card)] rounded-xl px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] resize-none"
             />
           </div>
 
@@ -125,7 +125,7 @@ export default function ExtensionRequestModal({ request, user, onClose, onSucces
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-[var(--accent-steel)] hover:brightness-110 text-white font-bold font-orbitron transition shadow-lg shadow-[var(--accent-steel-glow)] disabled:opacity-50"
             >
               {submitting ? "Submitting..." : "Submit Extension Request"}
             </button>

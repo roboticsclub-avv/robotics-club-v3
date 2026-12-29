@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import AdminRoute from "@/components/auth/AdminRoute";
 import useAuth from "@/hooks/useAuth";
 import DashboardShell from "@/components/dashboard/DashboardShell";
@@ -28,72 +28,70 @@ const DASHBOARD_TABS = [
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("applicants");
-  const [isTabInitialized, setIsTabInitialized] = useState(false);
   const [hasOpened, setHasOpened] = useState({
-    applicants: true
+    applicants: true,
+    team: true,
+    projects: true,
+    events: true,
+    media: true,
+    inventory: true,
+    allocations: true,
+    meetings: true,
+    settings: true,
   });
   const { user, profile, logout } = useAuth();
 
-  const userRole = profile?.role || "admin";
-  const adminEmail = profile?.email || user?.email || "Admin";
+  const userRole = profile?.role || "member";
+  const adminEmail = profile?.email || user?.email || "Staff";
 
-  // Track which tabs have been opened to lazy-load them and keep them mounted
-  useEffect(() => {
-    if (activeTab) {
-      setHasOpened((prev) => ({ ...prev, [activeTab]: true }));
-    }
-  }, [activeTab]);
+  const handleSelectTab = (tabId) => {
+    setActiveTab(tabId);
+    setHasOpened((prev) => ({ ...prev, [tabId]: true }));
+  };
 
-  // Set the default tab to the first allowed tab for their role once profile loads
-  useEffect(() => {
-    if (profile?.role && !isTabInitialized) {
-      const allowed = DASHBOARD_TABS.filter(t => t.roles.includes(profile.role));
-      if (allowed.length > 0) {
-        const isCurrentTabAllowed = allowed.some(t => t.id === activeTab);
-        if (!isCurrentTabAllowed) {
-          setActiveTab(allowed[0].id);
-        }
-        setIsTabInitialized(true);
-      }
-    }
-  }, [profile, isTabInitialized, activeTab]);
+  // Compute effective active tab for non-admin staff without cascading effect renders
+  const allowedTabs = DASHBOARD_TABS.filter((t) => t.roles.includes(userRole));
+  const effectiveTab =
+    allowedTabs.length > 0 && !allowedTabs.some((t) => t.id === activeTab)
+      ? allowedTabs[0].id
+      : activeTab;
 
   return (
     <AdminRoute>
       <DashboardShell
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        activeTab={effectiveTab}
+        setActiveTab={handleSelectTab}
         adminEmail={adminEmail}
         onLogout={logout}
         userRole={userRole}
         profile={profile}
       >
-        <div className={activeTab === "applicants" ? "" : "hidden"}>
-          {hasOpened.applicants && <ApplicantsTab />}
+        <div className={effectiveTab === "applicants" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "applicants") && hasOpened.applicants && <ApplicantsTab />}
         </div>
-        <div className={activeTab === "team" ? "" : "hidden"}>
-          {hasOpened.team && <TeamTab />}
+        <div className={effectiveTab === "team" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "team") && hasOpened.team && <TeamTab />}
         </div>
-        <div className={activeTab === "projects" ? "" : "hidden"}>
-          {hasOpened.projects && <ProjectsTab />}
+        <div className={effectiveTab === "projects" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "projects") && hasOpened.projects && <ProjectsTab />}
         </div>
-        <div className={activeTab === "events" ? "" : "hidden"}>
-          {hasOpened.events && <EventsTab />}
+        <div className={effectiveTab === "events" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "events") && hasOpened.events && <EventsTab />}
         </div>
-        <div className={activeTab === "media" ? "" : "hidden"}>
-          {hasOpened.media && <MediaTab />}
+        <div className={effectiveTab === "media" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "media") && hasOpened.media && <MediaTab />}
         </div>
-        <div className={activeTab === "inventory" ? "" : "hidden"}>
-          {hasOpened.inventory && <InventoryTab />}
+        <div className={effectiveTab === "inventory" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "inventory") && hasOpened.inventory && <InventoryTab />}
         </div>
-        <div className={activeTab === "allocations" ? "" : "hidden"}>
-          {hasOpened.allocations && <AllocationsTab />}
+        <div className={effectiveTab === "allocations" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "allocations") && hasOpened.allocations && <AllocationsTab />}
         </div>
-        <div className={activeTab === "meetings" ? "" : "hidden"}>
-          {hasOpened.meetings && <MeetingsTab />}
+        <div className={effectiveTab === "meetings" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "meetings") && hasOpened.meetings && <MeetingsTab />}
         </div>
-        <div className={activeTab === "settings" ? "" : "hidden"}>
-          {hasOpened.settings && <SettingsTab adminEmail={adminEmail} />}
+        <div className={effectiveTab === "settings" ? "" : "hidden"}>
+          {allowedTabs.some((t) => t.id === "settings") && hasOpened.settings && <SettingsTab adminEmail={adminEmail} />}
         </div>
       </DashboardShell>
     </AdminRoute>

@@ -57,15 +57,16 @@ export default function RequisitionForm({ isEmbedded = false }) {
       }
 
       try {
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from("hardware_requests")
           .select("*")
           .eq("user_id", user.id)
           .eq("status", "pending")
-          .maybeSingle();
+          .order("created_at", { ascending: false })
+          .limit(1);
 
-        if (data) {
-          setExistingPendingRequest(data);
+        if (data && data.length > 0) {
+          setExistingPendingRequest(data[0]);
         }
       } catch (err) {
         console.error("Error checking pending hardware requests:", err);
@@ -77,16 +78,16 @@ export default function RequisitionForm({ isEmbedded = false }) {
     checkPendingRequests();
   }, [user]);
 
-  // Handle Add Component to selected items array
+  // Handle Add Component to selected items array (pure immutable state update)
   const handleAddComponent = (newItem) => {
     setSelectedItems((prev) => {
       const existingIdx = prev.findIndex((i) => i.id === newItem.id);
       if (existingIdx >= 0) {
-        const updated = [...prev];
-        updated[existingIdx].qty += newItem.qty;
-        return updated;
+        return prev.map((item, idx) =>
+          idx === existingIdx ? { ...item, qty: item.qty + newItem.qty } : item
+        );
       }
-      return [...prev, newItem];
+      return [...prev, { ...newItem }];
     });
     setErrors((prev) => ({ ...prev, items: null }));
   };
@@ -167,6 +168,10 @@ export default function RequisitionForm({ isEmbedded = false }) {
       setErrors({ agreedToPolicies: "Please sign in to submit a hardware requisition." });
       return;
     }
+    if (profile?.status !== "accepted") {
+      setErrors({ agreedToPolicies: "Only approved club members or verified college student accounts can submit hardware requisitions." });
+      return;
+    }
 
     const validation = validateRequisitionForm(formData, selectedItems);
     if (!validation.isValid) {
@@ -227,9 +232,13 @@ export default function RequisitionForm({ isEmbedded = false }) {
 
       if (itemsError) throw itemsError;
 
-      await generateRequisitionPDF(requestPayload, selectedItems);
-
       setSuccessPayload(requestPayload);
+
+      try {
+        await generateRequisitionPDF(requestPayload, selectedItems);
+      } catch (pdfErr) {
+        console.warn("Requisition saved, but automatic PDF download failed:", pdfErr);
+      }
     } catch (err) {
       console.error("Requisition submission error:", err);
       alert("Failed to submit requisition: " + err.message);
@@ -240,9 +249,72 @@ export default function RequisitionForm({ isEmbedded = false }) {
 
   if (authLoading || checkingPending) {
     return (
-      <div className="py-16 text-center space-y-4 font-inter">
-        <div className="w-8 h-8 rounded-full border-2 border-[var(--accent-purple)]/30 border-t-[var(--accent-purple)] animate-spin mx-auto" />
-        <p className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">Verifying session & inventory status...</p>
+      <div className="py-12 text-center space-y-3 font-inter">
+        <div className="w-7 h-7 rounded-full border-2 border-[var(--accent-steel)]/30 border-t-[var(--accent-steel)] animate-spin mx-auto" />
+        <p className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">Checking inventory session...</p>
+      </div>
+    );
+  }
+
+  // Compact architectural overview for logged-out visitors on the homepage
+  if (isEmbedded && !isAuthenticated) {
+    return (
+      <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-card)] p-5 sm:p-8 space-y-6 font-inter">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {[
+            {
+              step: "01",
+              title: "Authenticate Account",
+              desc: "Sign in or register using your institutional @*.amrita.edu student email address.",
+            },
+            {
+              step: "02",
+              title: "Select Components",
+              desc: "Choose microcontrollers, sensors, or actuators from live stock and set borrow dates.",
+            },
+            {
+              step: "03",
+              title: "Collect at Lab A-609",
+              desc: "Download the generated PDF requisition slip for faculty/admin approval and hardware issue.",
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="p-4 sm:p-5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2"
+            >
+              <span className="text-xs font-mono font-semibold text-[var(--accent-orange)] tracking-wider block">
+                STEP {item.step}
+              </span>
+              <h3 className="text-base font-bold font-orbitron text-[var(--text-primary)]">
+                {item.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-5 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-xs font-mono text-[var(--text-muted)]">
+            ISSUE DESK: LAB A-609 · AVV AMARAVATI CAMPUS
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <Link
+              href="/join-us?tier=general"
+              className="min-h-[46px] px-5 py-3 rounded-md bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] border-[1.5px] border-[var(--border-card)] text-[var(--text-primary)] font-orbitron font-bold text-xs tracking-wider transition-colors flex items-center justify-center text-center"
+            >
+              Create General Account
+            </Link>
+            <Link
+              href="/login?mode=general"
+              className="min-h-[46px] px-6 py-3 rounded-md bg-[var(--accent-orange)] hover:brightness-105 text-white font-orbitron font-bold text-xs tracking-wider border-[1.5px] border-[var(--text-primary)] shadow-[2px_2px_0px_var(--text-primary)] transition-all flex items-center justify-center gap-2 text-center"
+            >
+              <span>General Member Login</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
@@ -250,13 +322,15 @@ export default function RequisitionForm({ isEmbedded = false }) {
   // Duplicate Request Protection Display
   if (existingPendingRequest) {
     return (
-      <div className="max-w-3xl mx-auto py-8 space-y-6 font-inter">
-        <div className="glass-card p-8 rounded-2xl shadow-xl space-y-4 text-center border-[var(--border-card)]">
-          <div className="w-14 h-14 rounded-full bg-[var(--accent-orange-glow)] text-[var(--accent-orange)] flex items-center justify-center text-3xl mx-auto border border-[var(--accent-orange)]/30">
-            ⏳
+      <div className="max-w-3xl mx-auto py-6 space-y-6 font-inter">
+        <div className="bg-[var(--bg-card)] p-6 sm:p-8 rounded-xl space-y-4 text-center border border-[var(--border-card)]">
+          <div className="w-12 h-12 rounded-lg bg-[var(--accent-orange-glow)] text-[var(--accent-orange)] flex items-center justify-center mx-auto border border-[var(--border-card)]">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
-          <h2 className="text-xl font-bold font-orbitron text-[var(--accent-orange)]">
-            ACTIVE PENDING REQUISITION DETECTED
+          <h2 className="text-lg sm:text-xl font-bold font-orbitron text-[var(--text-primary)]">
+            Active Pending Requisition
           </h2>
           <p className="text-sm text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
             You currently have an active hardware request{" "}
@@ -274,7 +348,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
           <div className="pt-2 flex justify-center gap-4">
             <Link
               href="/member"
-              className="px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)]"
+              className="px-6 py-3 rounded-xl bg-[var(--accent-steel)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-steel-glow)]"
             >
               GO TO MEMBER HUB
             </Link>
@@ -289,8 +363,10 @@ export default function RequisitionForm({ isEmbedded = false }) {
     return (
       <div className="max-w-3xl mx-auto py-8 space-y-6 font-inter text-center">
         <div className="glass-card p-8 rounded-2xl shadow-2xl space-y-6 border-[var(--border-card)]">
-          <div className="w-16 h-16 rounded-full bg-[var(--accent-teal-glow)] text-[var(--accent-teal)] flex items-center justify-center text-3xl mx-auto border border-[var(--accent-teal)]/30">
-            🎉
+          <div className="w-16 h-16 rounded-full bg-[var(--accent-teal-glow)] text-[var(--accent-teal)] flex items-center justify-center mx-auto border border-[var(--accent-teal)]/30">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
+            </svg>
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-bold font-orbitron text-[var(--text-primary)]">
@@ -325,12 +401,12 @@ export default function RequisitionForm({ isEmbedded = false }) {
               onClick={() => generateRequisitionPDF(successPayload, selectedItems)}
               className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] font-medium text-xs sm:text-sm font-mono transition border border-[var(--border-card)]"
             >
-              📄 Download PDF Again
+              Download PDF Again
             </button>
 
             <Link
               href="/member"
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-purple-glow)]"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--accent-steel)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron transition shadow-lg shadow-[var(--accent-steel-glow)]"
             >
               TRACK IN MEMBER HUB →
             </Link>
@@ -345,119 +421,69 @@ export default function RequisitionForm({ isEmbedded = false }) {
   const totalHardwareQty = selectedItems.reduce((acc, i) => acc + (i.qty || 1), 0);
 
   return (
-    <div ref={wizardRef} className="space-y-8 max-w-6xl mx-auto font-inter px-2 sm:px-4 scroll-mt-28">
+    <div ref={wizardRef} className="space-y-6 max-w-6xl mx-auto font-inter scroll-mt-24">
       {/* Page Title Header (rendered when standalone / non-embedded) */}
       {!isEmbedded && (
-        <div className="text-center space-y-3">
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-orbitron text-[var(--text-primary)] tracking-tight">
-            HARDWARE REQUISITION PORTAL
-          </h1>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto font-inter">
-            Request hardware components, sensors, and microcontrollers for your robotics projects.
-            Generated requests require administrator sign-off prior to physical takeaway.
-          </p>
+        <div className="space-y-4">
+          <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)]">
+            <Link
+              href="/member"
+              className="min-h-[40px] inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors"
+            >
+              ← Back to Member Hub
+            </Link>
+            <Link
+              href="/"
+              className="min-h-[40px] inline-flex items-center gap-1.5 hover:text-[var(--text-primary)] transition-colors"
+            >
+              Main Site ↗
+            </Link>
+          </div>
+          <div className="space-y-2 border-b border-[var(--border-subtle)] pb-6">
+            <span className="section-label">Lab A-609 · Inventory</span>
+            <h1 className="text-2xl sm:text-4xl font-bold font-orbitron text-[var(--text-primary)] tracking-tight">
+              Hardware Requisition
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] max-w-2xl font-inter">
+              Reserve components, sensors, and microcontrollers for robotics builds. Generated PDF requests require administrator sign-off before physical issue.
+            </p>
+          </div>
         </div>
       )}
 
-      {/* Multi-Step Wizard Floating Glass Container */}
-      <div className="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden space-y-8 border-[var(--border-card)]">
-        {/* Professional Animated Progress Stepper */}
-        <div className="w-full relative z-10">
-          <div className="flex items-center justify-between relative max-w-2xl mx-auto">
-            {/* Background Connector Bar */}
-            <div className="absolute top-1/2 left-0 right-0 h-1 bg-[var(--border-card)] -translate-y-1/2 z-0 rounded-full" />
-            {/* Animated Active Connector Line */}
-            <div
-              className="absolute top-1/2 left-0 h-1 bg-[var(--accent-purple)] -translate-y-1/2 z-0 rounded-full transition-all duration-500 ease-out"
-              style={{
-                width: currentStep === 1 ? "0%" : currentStep === 2 ? "50%" : "100%",
-              }}
-            />
-
-            {/* Step 1 Button */}
-            <button
-              type="button"
-              onClick={() => handleStepClick(1)}
-              className="relative z-10 flex flex-col items-center group focus:outline-none cursor-pointer"
-            >
-              <div
-                className={`w-11 h-11 rounded-full flex items-center justify-center font-orbitron font-bold text-sm transition-all duration-300 ${
-                  currentStep === 1
-                    ? "bg-[var(--accent-purple)] text-white shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
-                    : currentStep > 1
-                    ? "bg-[var(--accent-teal)] text-white font-extrabold shadow-md shadow-[var(--accent-teal-glow)]"
-                    : "bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border-card)]"
+      {/* Multi-Step Wizard Architectural Container */}
+      <div className="bg-[var(--bg-card)] rounded-xl p-4 sm:p-8 relative overflow-hidden space-y-6 border border-[var(--border-card)]">
+        {/* Compact Architectural 3-Step Bar */}
+        <div className="grid grid-cols-3 gap-2 relative z-10" role="tablist" aria-label="Requisition steps">
+          {[
+            { num: 1, code: "01", label: "Project" },
+            { num: 2, code: "02", label: "Components" },
+            { num: 3, code: "03", label: "Schedule" },
+          ].map((step) => {
+            const isActive = currentStep === step.num;
+            const isDone = currentStep > step.num;
+            return (
+              <button
+                key={step.num}
+                type="button"
+                onClick={() => handleStepClick(step.num)}
+                className={`min-h-[44px] px-2.5 sm:px-4 py-2.5 rounded-lg border text-left transition-colors flex items-center gap-2 cursor-pointer ${
+                  isActive
+                    ? "bg-[var(--accent-steel-glow)] border-[var(--accent-steel)] text-[var(--text-primary)]"
+                    : isDone
+                    ? "bg-[var(--bg-secondary)] border-[var(--accent-teal)]/40 text-[var(--accent-teal)]"
+                    : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] text-[var(--text-muted)]"
                 }`}
               >
-                {currentStep > 1 ? "✓" : "1"}
-              </div>
-              <span
-                className={`text-xs sm:text-sm font-orbitron font-semibold mt-2 transition-colors ${
-                  currentStep === 1
-                    ? "requisition-accent font-bold"
-                    : currentStep > 1
-                    ? "text-[var(--accent-teal)]"
-                    : "text-[var(--text-muted)]"
-                }`}
-              >
-                ① Project
-              </span>
-            </button>
-
-            {/* Step 2 Button */}
-            <button
-              type="button"
-              onClick={() => handleStepClick(2)}
-              className="relative z-10 flex flex-col items-center group focus:outline-none cursor-pointer"
-            >
-              <div
-                className={`w-11 h-11 rounded-full flex items-center justify-center font-orbitron font-bold text-sm transition-all duration-300 ${
-                  currentStep === 2
-                    ? "bg-[var(--accent-purple)] text-white shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
-                    : currentStep > 2
-                    ? "bg-[var(--accent-teal)] text-white font-extrabold shadow-md shadow-[var(--accent-teal-glow)]"
-                    : "bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border-card)]"
-                }`}
-              >
-                {currentStep > 2 ? "✓" : "2"}
-              </div>
-              <span
-                className={`text-xs sm:text-sm font-orbitron font-semibold mt-2 transition-colors ${
-                  currentStep === 2
-                    ? "requisition-accent font-bold"
-                    : currentStep > 2
-                    ? "text-[var(--accent-teal)]"
-                    : "text-[var(--text-muted)]"
-                }`}
-              >
-                ② Components
-              </span>
-            </button>
-
-            {/* Step 3 Button */}
-            <button
-              type="button"
-              onClick={() => handleStepClick(3)}
-              className="relative z-10 flex flex-col items-center group focus:outline-none cursor-pointer"
-            >
-              <div
-                className={`w-11 h-11 rounded-full flex items-center justify-center font-orbitron font-bold text-sm transition-all duration-300 ${
-                  currentStep === 3
-                    ? "bg-[var(--accent-purple)] text-white shadow-lg shadow-[var(--accent-purple-glow)] border-2 border-[var(--text-primary)] scale-110"
-                    : "bg-[var(--bg-secondary)] text-[var(--text-muted)] border border-[var(--border-card)]"
-                }`}
-              >
-                3
-              </div>
-              <span
-                className={`text-xs sm:text-sm font-orbitron font-semibold mt-2 transition-colors ${
-                  currentStep === 3 ? "requisition-accent font-bold" : "text-[var(--text-muted)]"
-                }`}
-              >
-                ③ Borrow & Submit
-              </span>
-            </button>
-          </div>
+                <span className="font-mono text-xs font-bold shrink-0">
+                  {isDone ? "✓" : step.code}
+                </span>
+                <span className="font-orbitron text-xs sm:text-sm font-semibold truncate">
+                  {step.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Animated Step Wizard Content */}
@@ -479,14 +505,14 @@ export default function RequisitionForm({ isEmbedded = false }) {
               />
 
               {/* Step 1 Bottom Action Bar */}
-              <div className="flex justify-end pt-6 border-t border-[var(--border-card)]">
+              <div className="flex justify-end pt-5 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="px-8 py-3.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-widest transition-all shadow-lg shadow-[var(--accent-purple-glow)] flex items-center gap-2 group cursor-pointer active:scale-[0.98]"
+                  className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-lg bg-[var(--accent-steel)] hover:brightness-110 text-white font-semibold text-xs sm:text-sm font-orbitron tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>CONTINUE TO COMPONENT SELECTION</span>
-                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  <span>Continue to Components</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               </div>
             </motion.div>
@@ -519,16 +545,15 @@ export default function RequisitionForm({ isEmbedded = false }) {
                   />
                 </div>
 
-                {/* Right: Floating Request Summary Card for Step 2 */}
-                <div className="lg:col-span-1 space-y-5 bg-[var(--bg-card)] border border-[var(--border-card)] rounded-2xl p-5 shadow-xl backdrop-blur-md">
-                  <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-3">
-                    <h3 className="font-orbitron text-xs sm:text-sm font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-purple)] animate-pulse" />
-                      Hardware Request Summary
+                {/* Right: Request Summary Card for Step 2 */}
+                <div className="lg:col-span-1 space-y-5 bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl p-5">
+                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+                    <h3 className="font-orbitron text-xs sm:text-sm font-bold text-[var(--text-primary)] tracking-wider">
+                      Request Summary
                     </h3>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs sm:text-sm flex items-center justify-between font-mono">
+                  <div className="p-3 rounded-xl bg-[var(--accent-steel-glow)] border border-[var(--border-card)] text-xs sm:text-sm flex items-center justify-between font-mono">
                     <span className="text-[var(--text-secondary)]">Status:</span>
                     <span className="requisition-accent font-bold">Pending Approval</span>
                   </div>
@@ -551,7 +576,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                             onClick={() => setActiveComponent(item)}
                             className={`flex justify-between items-center bg-[var(--bg-secondary)] p-2.5 rounded-xl border transition cursor-pointer ${
                               displayManualComponent?.id === item.id
-                                ? "border-[var(--accent-purple)] bg-[var(--accent-purple-glow)]"
+                                ? "border-[var(--accent-steel)] bg-[var(--accent-steel-glow)]"
                                 : "border-[var(--border-card)] hover:border-[var(--text-secondary)]"
                             }`}
                           >
@@ -563,8 +588,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                         ))}
                       </div>
                     ) : (
-                      <div className="p-6 rounded-2xl border border-dashed border-[var(--border-card)] text-center space-y-2 bg-[var(--bg-secondary)] my-2">
-                        <div className="text-3xl">📦</div>
+                      <div className="p-6 rounded-xl border border-dashed border-[var(--border-card)] text-center space-y-2 bg-[var(--bg-secondary)] my-2">
                         <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] font-orbitron">No hardware selected</p>
                         <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                           Select components from the inventory to build your requisition.
@@ -576,22 +600,22 @@ export default function RequisitionForm({ isEmbedded = false }) {
               </div>
 
               {/* Step 2 Bottom Navigation Bar */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[var(--border-card)]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-5 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] font-medium text-xs sm:text-sm font-orbitron transition border border-[var(--border-card)] flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[46px] px-5 py-3 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] font-medium text-xs sm:text-sm font-orbitron transition border border-[var(--border-card)] flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  ← BACK TO PROJECT INFO
+                  ← Project Details
                 </button>
                 <button
                   type="button"
                   onClick={handleNextStep}
                   disabled={selectedItems.length === 0}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-widest transition-all shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 group cursor-pointer active:scale-[0.98]"
+                  className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-lg bg-[var(--accent-steel)] hover:brightness-110 text-white font-semibold text-xs sm:text-sm font-orbitron tracking-wider transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>CONTINUE TO BORROW & SUBMIT</span>
-                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  <span>Continue to Schedule</span>
+                  <span aria-hidden="true">→</span>
                 </button>
               </div>
             </motion.div>
@@ -625,16 +649,15 @@ export default function RequisitionForm({ isEmbedded = false }) {
                   />
                 </div>
 
-                {/* Right: Final Floating Request Summary Card */}
-                <div className="lg:col-span-1 space-y-5 bg-[var(--bg-card)] border border-[var(--border-card)] rounded-2xl p-5 shadow-xl backdrop-blur-md">
-                  <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-3">
-                    <h3 className="font-orbitron text-xs sm:text-sm font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-purple)] animate-pulse" />
-                      Hardware Request Summary
+                {/* Right: Final Request Summary Card */}
+                <div className="lg:col-span-1 space-y-5 bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl p-5">
+                  <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+                    <h3 className="font-orbitron text-xs sm:text-sm font-bold text-[var(--text-primary)] tracking-wider">
+                      Request Summary
                     </h3>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs sm:text-sm flex items-center justify-between font-mono">
+                  <div className="p-3 rounded-xl bg-[var(--accent-steel-glow)] border border-[var(--border-card)] text-xs sm:text-sm flex items-center justify-between font-mono">
                     <span className="text-[var(--text-secondary)]">Current Status:</span>
                     <span className="requisition-accent font-bold">Pending Approval</span>
                   </div>
@@ -663,7 +686,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                           onClick={() => setActiveComponent(item)}
                           className={`flex justify-between items-center bg-[var(--bg-secondary)] p-2.5 rounded-xl border transition cursor-pointer ${
                             displayManualComponent?.id === item.id
-                              ? "border-[var(--accent-purple)] bg-[var(--accent-purple-glow)]"
+                              ? "border-[var(--accent-steel)] bg-[var(--accent-steel-glow)]"
                               : "border-[var(--border-card)] hover:border-[var(--text-secondary)]"
                           }`}
                         >
@@ -711,34 +734,34 @@ export default function RequisitionForm({ isEmbedded = false }) {
                               href={displayManualComponent.manual_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full text-center px-3 py-2 rounded-lg bg-[var(--accent-purple-glow)] hover:opacity-90 requisition-accent border border-[var(--border-card)] font-medium transition flex items-center justify-center gap-1 text-xs"
+                              className="w-full text-center px-3 py-2 rounded-lg bg-[var(--accent-steel-glow)] hover:opacity-90 requisition-accent border border-[var(--border-card)] font-medium transition flex items-center justify-center gap-1 text-xs"
                             >
-                              📄 View Manual
+                              View Datasheet
                             </a>
                             <a
                               href={displayManualComponent.manual_url}
                               download
                               className="w-full text-center px-3 py-2 rounded-lg bg-[var(--accent-teal-glow)] hover:opacity-90 text-[var(--accent-teal)] border border-[var(--border-card)] font-medium transition flex items-center justify-center gap-1 text-xs"
                             >
-                              ⬇ Download Manual
+                              Download Datasheet
                             </a>
                           </div>
                         ) : (
-                          <span className="font-mono text-[var(--text-muted)] block italic text-xs">
-                            User Manual Coming Soon
+                          <span className="font-mono text-[var(--text-muted)] block text-xs">
+                            No datasheet attached
                           </span>
                         )}
                       </div>
                     ) : (
-                      <div className="p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-card)] text-xs text-[var(--text-muted)] italic">
-                        User Manual Coming Soon
+                      <div className="p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-card)] text-xs text-[var(--text-muted)] font-mono">
+                        Select a component to view datasheet
                       </div>
                     )}
                   </div>
 
                   {/* Registered Profile Notice */}
-                  <div className="p-3 rounded-xl bg-[var(--accent-purple-glow)] border border-[var(--border-card)] text-xs requisition-accent leading-normal font-mono">
-                    💡 Your registered profile details will automatically be included in the generated requisition.
+                  <div className="p-3 rounded-xl bg-[var(--accent-steel-glow)] border border-[var(--border-card)] text-xs requisition-accent leading-normal font-mono">
+                    Registered profile details are populated automatically on the generated requisition form.
                   </div>
 
                   {/* Single Primary Submit Action Button */}
@@ -747,7 +770,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                       type="button"
                       onClick={handleSubmit}
                       disabled={!formData.agreedToPolicies || selectedItems.length === 0 || submitting}
-                      className="w-full py-4 px-4 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-lg shadow-[var(--accent-purple-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                      className="w-full py-4 px-4 rounded-xl bg-[var(--accent-steel)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition-all shadow-lg shadow-[var(--accent-steel-glow)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                     >
                       {submitting ? (
                         <>
@@ -756,7 +779,7 @@ export default function RequisitionForm({ isEmbedded = false }) {
                         </>
                       ) : (
                         <>
-                          📄 GENERATE HARDWARE REQUEST
+                          GENERATE HARDWARE REQUEST
                         </>
                       )}
                     </button>
@@ -771,13 +794,13 @@ export default function RequisitionForm({ isEmbedded = false }) {
               </div>
 
               {/* Step 3 Bottom Navigation Bar */}
-              <div className="flex items-center justify-between pt-6 border-t border-[var(--border-card)]">
+              <div className="flex items-center justify-between pt-5 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={handlePrevStep}
-                  className="px-6 py-3.5 rounded-xl bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] font-medium text-xs sm:text-sm font-orbitron transition border border-[var(--border-card)] flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[46px] px-5 py-3 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)] font-medium text-xs sm:text-sm font-orbitron transition border border-[var(--border-card)] flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  ← BACK TO COMPONENT SELECTION
+                  ← Back to Components
                 </button>
               </div>
             </motion.div>

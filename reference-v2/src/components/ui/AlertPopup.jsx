@@ -114,7 +114,7 @@ const styles = {
   },
   topGradient: {
     height: "4px",
-    background: "linear-gradient(90deg, var(--accent-orange) 0%, #7c3aed 100%)",
+    background: "linear-gradient(90deg, var(--accent-orange) 0%, #669FD1 100%)",
   },
   content: {
     padding: "32px 24px 24px",
@@ -127,12 +127,12 @@ const styles = {
     width: "56px",
     height: "56px",
     borderRadius: "50%",
-    background: "rgba(255, 107, 53, 0.1)",
+    background: "rgba(62, 120, 170, 0.14)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: "16px",
-    border: "1px solid rgba(255, 107, 53, 0.2)",
+    border: "1px solid rgba(62, 120, 170, 0.28)",
   },
   title: {
     fontSize: "1.25rem",

@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
-export default function DashboardSidebar({ activeTab, setActiveTab, isOpen, toggleSidebar, userRole = "admin" }) {
+export default function DashboardSidebar({ activeTab, setActiveTab, isOpen, toggleSidebar, userRole = "admin", isWhite = true }) {
   const allTabs = [
     {
       id: "applicants",
@@ -105,40 +106,69 @@ export default function DashboardSidebar({ activeTab, setActiveTab, isOpen, togg
       {isOpen && (
         <div
           onClick={toggleSidebar}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-45 md:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[45] md:hidden transition-opacity duration-300"
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 bg-[#0c0c0e] border-r border-white/[0.05] w-64 z-50 flex flex-col justify-between p-6 transform transition-transform duration-300 ease-out md:translate-x-0 md:static md:z-10 ${
+        className={`fixed top-0 bottom-0 left-0 border-r w-64 z-50 flex flex-col justify-between p-5 sm:p-6 transform transition-transform duration-300 ease-out md:translate-x-0 md:static md:z-10 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
+        } ${
+          isWhite
+            ? "bg-white border-slate-200 shadow-sm"
+            : "bg-[#0c0c0e] border-white/[0.05]"
         }`}
       >
         <div>
           {/* Brand/Title */}
-          <div className="flex justify-between items-center mb-10 pb-4 border-b border-white/[0.05]">
-            <div className="flex items-center gap-3">
-              <div className="w-7 h-7 rounded bg-cyan-500 flex items-center justify-center font-bold text-black font-orbitron">
-                R
+          <div
+            className={`flex justify-between items-center mb-8 pb-4 border-b ${
+              isWhite ? "border-slate-200" : "border-white/[0.05]"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                <Image
+                  src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/media/logo.png`}
+                  alt="Robotics Club Logo"
+                  width={44}
+                  height={44}
+                  className="w-full h-full object-contain scale-110"
+                />
               </div>
-              <span className="font-orbitron font-extrabold text-sm tracking-wider text-white">
-                ROBOTICS CLUB
-              </span>
+              <div>
+                <span
+                  className={`font-orbitron font-extrabold text-xs tracking-wider block ${
+                    isWhite ? "text-slate-900" : "text-white"
+                  }`}
+                >
+                  ROBOTICS CLUB
+                </span>
+                <span
+                  className={`font-mono text-[10px] font-semibold uppercase tracking-wider block ${
+                    isWhite ? "text-[#4B7EB3]" : "text-[#8DB8E3]"
+                  }`}
+                >
+                  Admin Console
+                </span>
+              </div>
             </div>
             
             {/* Close Button on Mobile */}
             <button
               onClick={toggleSidebar}
-              className="md:hidden text-gray-500 hover:text-white transition-colors"
+              className={`md:hidden min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg transition-colors ${
+                isWhite ? "text-slate-500 hover:text-slate-900 hover:bg-slate-100" : "text-gray-500 hover:text-white"
+              }`}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          <nav className="space-y-2">
+          <nav className="space-y-1.5">
             {allowedTabs.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -146,15 +176,29 @@ export default function DashboardSidebar({ activeTab, setActiveTab, isOpen, togg
                   key={tab.id}
                   onClick={() => {
                     setActiveTab(tab.id);
-                    if (isOpen) toggleSidebar(); // Close sidebar on mobile select
+                    if (isOpen) toggleSidebar();
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg font-orbitron font-semibold text-xs tracking-wider text-left transition-all border ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-orbitron font-semibold text-xs tracking-wider text-left transition-all border ${
                     isActive
-                      ? "bg-cyan-950/20 text-cyan-400 border-cyan-500/20 shadow-[0_0_15px_rgba(8,145,178,0.1)]"
+                      ? isWhite
+                        ? "bg-[#8DB8E3]/22 text-[#163352] border-[#8DB8E3]/60 shadow-xs"
+                        : "bg-[#8DB8E3]/15 text-[#8DB8E3] border-[#8DB8E3]/30"
+                      : isWhite
+                      ? "text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-100/80"
                       : "text-gray-500 border-transparent hover:text-gray-300 hover:bg-white/[0.02]"
                   }`}
                 >
-                  <span className={isActive ? "text-cyan-400" : "text-gray-500"}>
+                  <span
+                    className={
+                      isActive
+                        ? isWhite
+                          ? "text-[#2D5C85]"
+                          : "text-[#8DB8E3]"
+                        : isWhite
+                        ? "text-slate-400"
+                        : "text-gray-500"
+                    }
+                  >
                     {tab.icon}
                   </span>
                   {tab.label}
@@ -165,17 +209,23 @@ export default function DashboardSidebar({ activeTab, setActiveTab, isOpen, togg
         </div>
 
         {/* Footer info panel */}
-        <div className="bg-white/[0.02] border border-white/[0.03] rounded-lg p-3">
-          <p className="text-[9px] text-gray-600 font-mono tracking-widest uppercase">
-            Platform Engine
+        <div
+          className={`border rounded-lg p-3 ${
+            isWhite
+              ? "bg-slate-50 border-slate-200"
+              : "bg-white/[0.02] border-white/[0.05]"
+          }`}
+        >
+          <p className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">
+            AVV Amaravati
           </p>
-          <p className="text-xs font-bold text-gray-400 font-orbitron mt-0.5">
-            VER_3.0_CODENAME
+          <p
+            className={`text-xs font-semibold font-inter mt-0.5 ${
+              isWhite ? "text-slate-800" : "text-slate-300"
+            }`}
+          >
+            Lab Management Portal
           </p>
-          <div className="flex items-center gap-1.5 mt-2 text-[9px] text-cyan-500/80 font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-            SYS_SHIELD_ACTIVE
-          </div>
         </div>
       </aside>
     </>

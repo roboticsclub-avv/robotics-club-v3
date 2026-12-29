@@ -98,13 +98,12 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
   };
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-card)] backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 font-inter">
-      <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-4">
-        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-purple)]" />
-          COMPONENT SELECTION & INVENTORY CATALOG
+    <div className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-7 space-y-5 font-inter">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
+        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
+          Inventory Catalog
         </h3>
-        <span className="text-xs sm:text-sm text-[var(--text-secondary)] font-mono">Step 2 of 3</span>
+        <span className="text-xs text-[var(--text-secondary)] font-mono">Step 2 of 3</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -119,7 +118,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
               setSelectedCategory(e.target.value);
               setSelectedHardwareId("");
             }}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200"
+            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] focus:ring-1 focus:ring-[var(--accent-steel)] transition duration-200"
           >
             <option value="" className="bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
               -- All Inventory Categories ({categories.length}) --
@@ -144,7 +143,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
               setSelectedHardwareId(e.target.value);
               setRequestQty(1);
             }}
-            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)] focus:ring-1 focus:ring-[var(--accent-purple)] transition duration-200 disabled:opacity-50"
+            className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-xl px-4 py-3 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)] focus:ring-1 focus:ring-[var(--accent-steel)] transition duration-200 disabled:opacity-50"
           >
             <option value="" disabled className="bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
               {loading
@@ -172,7 +171,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
           {!isAuthenticated && (
             <Link
               href="/login"
-              className="shrink-0 px-4 py-2 rounded-lg bg-[var(--accent-purple)] text-white font-semibold text-xs font-orbitron hover:brightness-110 transition text-center"
+              className="shrink-0 px-4 py-2 rounded-lg bg-[var(--accent-steel)] text-white font-semibold text-xs font-orbitron hover:brightness-110 transition text-center"
             >
               SIGN IN
             </Link>
@@ -194,8 +193,8 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                     className="object-cover"
                   />
                 ) : (
-                  <div className="text-2xl requisition-accent font-mono font-bold">
-                    ⚙️
+                  <div className="text-xs requisition-accent font-mono font-bold">
+                    HW
                   </div>
                 )}
               </div>
@@ -219,21 +218,21 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                     href={activeHardware.manual_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--accent-purple-glow)] requisition-accent border border-[var(--border-card)] hover:opacity-90 transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--accent-steel-glow)] requisition-accent border border-[var(--border-card)] hover:opacity-90 transition"
                   >
-                    📄 View Manual
+                    View Datasheet
                   </a>
-                  <a
-                    href={activeHardware.manual_url}
-                    download
-                    className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--accent-teal-glow)] text-[var(--accent-teal)] border border-[var(--border-card)] hover:opacity-90 transition"
-                  >
-                    ⬇ Download
-                  </a>
+                    <a
+                      href={activeHardware.manual_url}
+                      download
+                      className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--accent-teal-glow)] text-[var(--accent-teal)] border border-[var(--border-card)] hover:opacity-90 transition"
+                    >
+                      Download
+                    </a>
                 </div>
               ) : (
                 <span className="text-xs font-mono text-[var(--text-muted)] px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] border border-[var(--border-card)]">
-                  User Manual Coming Soon
+                  No datasheet attached
                 </span>
               )}
             </div>
@@ -275,7 +274,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                 max={availableStock - alreadyAddedQty}
                 value={requestQty}
                 onChange={(e) => setRequestQty(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-full bg-[var(--bg-primary)] border border-[var(--border-card)] rounded-xl px-3 py-2.5 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-purple)]"
+                className="w-full bg-[var(--bg-primary)] border border-[var(--border-card)] rounded-xl px-3 py-2.5 text-sm sm:text-base text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-steel)]"
               />
             </div>
 
@@ -288,7 +287,7 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
                 placeholder="e.g. Need 16MHz DIP package version with header pins"
                 value={itemRemarks}
                 onChange={(e) => setItemRemarks(e.target.value)}
-                className="w-full bg-[var(--bg-primary)] border border-[var(--border-card)] rounded-xl px-3 py-2.5 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)]"
+                className="w-full bg-[var(--bg-primary)] border border-[var(--border-card)] rounded-xl px-3 py-2.5 text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)]"
               />
             </div>
           </div>
@@ -299,9 +298,9 @@ export default function CascadingComponentSelector({ onAddComponent, selectedIte
               type="button"
               onClick={handleAdd}
               disabled={requestQty > availableStock - alreadyAddedQty || availableStock <= 0}
-              className="px-6 py-3 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-bold text-xs sm:text-sm font-orbitron tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-[var(--accent-purple-glow)] cursor-pointer active:scale-[0.98]"
+              className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-lg bg-[var(--accent-steel)] hover:brightness-110 text-white font-semibold text-xs sm:text-sm font-orbitron tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              + ADD COMPONENT TO REQUISITION
+              + Add Component
             </button>
           </div>
         </div>

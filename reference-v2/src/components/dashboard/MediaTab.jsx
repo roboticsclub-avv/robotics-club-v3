@@ -3,41 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 
-const DEFAULT_GALLERY_ITEMS = [
-  {
-    id: "1",
-    url: "https://images.unsplash.com/photo-1531746790733-2488c0672045?q=80&w=800&auto=format&fit=crop",
-    title: "KICK-OFF WORKSHOP",
-    date: "2025-10-15",
-    category: "Workshop",
-    aspect: "tall"
-  },
-  {
-    id: "2",
-    url: "https://images.unsplash.com/photo-1606663889134-b1dedb548b08?q=80&w=800&auto=format&fit=crop",
-    title: "ROBOCUP PRACTICE",
-    date: "2025-09-20",
-    category: "Competition",
-    aspect: "wide"
-  },
-  {
-    id: "3",
-    url: "https://images.unsplash.com/photo-1581092580497-c2d29cb5f324?q=80&w=800&auto=format&fit=crop",
-    title: "DRONE TESTING",
-    date: "2025-09-10",
-    category: "R&D",
-    aspect: "square"
-  },
-  {
-    id: "4",
-    url: "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=800&auto=format&fit=crop",
-    title: "AI SEMINAR",
-    date: "2025-08-05",
-    category: "Seminar",
-    aspect: "tall"
-  }
-];
-
 export default function MediaTab() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,16 +22,10 @@ export default function MediaTab() {
     try {
       const { data, error } = await supabase.from('gallery').select('*');
       if (error) throw error;
-      
-      const fetched = data || [];
-      if (fetched.length === 0) {
-        setItems(DEFAULT_GALLERY_ITEMS);
-      } else {
-        setItems(fetched);
-      }
+      setItems(data || []);
     } catch (err) {
       console.error("Error loading gallery:", err);
-      setItems(DEFAULT_GALLERY_ITEMS);
+      setItems([]);
     } finally {
       setLoading(false);
     }

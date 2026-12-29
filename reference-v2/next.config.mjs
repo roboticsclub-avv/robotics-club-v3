@@ -5,6 +5,7 @@ const nextConfig = {
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
   images: {
     unoptimized: true,
+    qualities: [75, 95],
   },
   turbopack: {
     root: process.cwd(),

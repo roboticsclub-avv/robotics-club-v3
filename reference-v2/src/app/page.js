@@ -34,6 +34,17 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem("intro_seen") === "true") {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsLoading(false);
+      }
+    } catch {
+      // sessionStorage unavailable
+    }
+  }, []);
+
+  useEffect(() => {
     if (isLoading) return;
 
     // Initialize Lenis — tuned for snappy high-FPS buttery feel
@@ -113,32 +124,34 @@ export default function Home() {
             <About />
           </motion.div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.12 }}
-            variants={sectionVariants}
-          >
-            <FacultyMembers />
-          </motion.div>
+          <div id="team">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.12 }}
+              variants={sectionVariants}
+            >
+              <FacultyMembers />
+            </motion.div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.12 }}
-            variants={sectionVariants}
-          >
-            <StudentMentors />
-          </motion.div>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.12 }}
+              variants={sectionVariants}
+            >
+              <StudentMentors />
+            </motion.div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={sectionVariants}
-          >
-            <StudentMembers />
-          </motion.div>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.1 }}
+              variants={sectionVariants}
+            >
+              <StudentMembers />
+            </motion.div>
+          </div>
 
           <motion.div
             initial="hidden"

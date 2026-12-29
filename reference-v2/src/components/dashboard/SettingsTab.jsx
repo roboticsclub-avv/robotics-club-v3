@@ -123,7 +123,7 @@ export default function SettingsTab({ adminEmail }) {
             <div>
               <h3 className="text-white font-bold text-sm">Recruitment Toggle</h3>
               <p className="text-xs text-gray-500 mt-1 max-w-md">
-                Toggling this updates the home page badge status. When active, it displays "Now Recruiting Members". When deactivated, it shows "Welcome Club Members".
+                Toggling this updates the home page badge status. When active, it displays &ldquo;Now Recruiting Members&rdquo;. When deactivated, it shows &ldquo;Welcome Club Members&rdquo;.
               </p>
             </div>
 
@@ -133,7 +133,7 @@ export default function SettingsTab({ adminEmail }) {
               <button
                 onClick={() => handleToggleRecruitment(!isRecruiting)}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors outline-none focus:outline-none ${
-                  isRecruiting ? "bg-purple-600" : "bg-slate-800"
+                  isRecruiting ? "bg-sky-600" : "bg-slate-800"
                 }`}
               >
                 <span
@@ -148,12 +148,12 @@ export default function SettingsTab({ adminEmail }) {
           <div className="mt-5 p-4 rounded-lg bg-white/[0.02] border border-white/[0.04] flex items-center gap-3">
             <div
               className={`w-2 h-2 rounded-full ${
-                isRecruiting ? "bg-purple-500 animate-pulse shadow-[0_0_8px_#a855f7]" : "bg-green-500 shadow-[0_0_8px_#22c55e]"
+                isRecruiting ? "bg-sky-500 animate-pulse shadow-[0_0_8px_#0ea5e9]" : "bg-green-500 shadow-[0_0_8px_#22c55e]"
               }`}
             />
             <span className="text-xs font-mono text-gray-400">
               Live Badge Status:{" "}
-              <span className={isRecruiting ? "text-purple-400 font-bold" : "text-green-400 font-bold"}>
+              <span className={isRecruiting ? "text-sky-400 font-bold" : "text-green-400 font-bold"}>
                 {isRecruiting ? "NOW RECRUITING MEMBERS" : "WELCOME CLUB MEMBERS"}
               </span>
             </span>
@@ -244,7 +244,7 @@ export default function SettingsTab({ adminEmail }) {
           {/* Software Version */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3">
             <span className="text-sm text-gray-500 font-medium">System Core Version</span>
-            <span className="text-sm font-mono text-purple-400 mt-1 sm:mt-0 bg-white/[0.02] border border-white/[0.05] px-3 py-1 rounded font-bold">
+            <span className="text-sm font-mono text-sky-400 mt-1 sm:mt-0 bg-white/[0.02] border border-white/[0.05] px-3 py-1 rounded font-bold">
               Robotics Club Website v3.0.0
             </span>
           </div>

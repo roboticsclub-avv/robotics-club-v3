@@ -118,7 +118,7 @@ export default function Team() {
                         <>
                             {faculty.length > 0 && (
                                 <div className="mb-16">
-                                    <h3 className="text-2xl font-orbitron text-center mb-10 tracking-widest border-b border-purple-500/30 pb-4 inline-block mx-auto" style={{ color: "var(--text-primary)" }}>FACULTY MENTOR</h3>
+                                    <h3 className="text-2xl font-orbitron text-center mb-10 tracking-widest border-b border-sky-500/30 pb-4 inline-block mx-auto" style={{ color: "var(--text-primary)" }}>FACULTY MENTOR</h3>
                                     <div>
                                         {faculty.map((member) => (
                                             <div key={member.id} className={`${styles.facultyCard} glass-card`}>
@@ -237,7 +237,7 @@ export default function Team() {
                                     <p className={styles.modalRole}>{selectedMember.role}</p>
 
                                     {selectedMember.quote && selectedMember.quote !== "null" && (
-                                        <blockquote className="border-l-2 border-purple-500 pl-4 py-1 italic text-slate-400 mb-6 text-lg tracking-wide">
+                                        <blockquote className="border-l-2 border-sky-500 pl-4 py-1 italic text-slate-400 mb-6 text-lg tracking-wide">
                                             &quot;{selectedMember.quote}&quot;
                                         </blockquote>
                                     )}

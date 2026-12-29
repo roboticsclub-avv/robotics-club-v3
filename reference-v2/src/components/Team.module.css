@@ -17,7 +17,7 @@
     flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--border-card);
-    box-shadow: 0 0 30px var(--accent-purple-glow);
+    box-shadow: 0 0 30px var(--accent-steel-glow);
     margin-bottom: 4rem;
     background: var(--bg-secondary) !important;
 }
@@ -76,7 +76,7 @@
     opacity: 0.2;
     width: 6rem;
     height: 6rem;
-    color: var(--accent-purple);
+    color: var(--accent-steel);
 }
 
 .facultyName {
@@ -93,14 +93,14 @@
 }
 
 .facultyRole {
-    color: var(--accent-purple);
+    color: var(--accent-steel);
     font-family: monospace;
     font-size: 1.125rem;
     margin-bottom: 1.5rem;
 }
 
 .facultyQuote {
-    border-left: 4px solid var(--accent-purple);
+    border-left: 4px solid var(--accent-steel);
     padding-left: 1rem;
     margin-bottom: 1.5rem;
     font-style: italic;
@@ -198,7 +198,7 @@
 }
 
 .memberRole {
-    color: var(--accent-purple) !important;
+    color: var(--accent-steel) !important;
     font-size: 0.875rem;
     font-family: monospace;
 }
@@ -233,8 +233,8 @@
 
 .viewProfileBtn {
     padding: 0.5rem 1.5rem;
-    border: 1px solid var(--accent-purple);
-    color: var(--accent-purple);
+    border: 1px solid var(--accent-steel);
+    color: var(--accent-steel);
     font-weight: 700;
     border-radius: var(--radius-md);
     transition: all var(--transition-fast);
@@ -243,7 +243,7 @@
 }
 
 .viewProfileBtn:hover {
-    background: var(--accent-purple);
+    background: var(--accent-steel);
     color: #ffffff;
 }
 
@@ -362,7 +362,7 @@
 }
 
 .modalRole {
-    color: var(--accent-purple) !important;
+    color: var(--accent-steel) !important;
     font-family: monospace;
     font-size: 1rem;
     margin-bottom: 2rem;
@@ -391,10 +391,10 @@
 :global(.theme-cosmic) .facultyRole,
 :global(.theme-cosmic) .memberRole,
 :global(.theme-cosmic) .modalRole {
-    color: #DDD6FE !important;
+    color: #bae6fd !important;
 }
 
 :global(.theme-cosmic) .viewProfileBtn {
-    color: #DDD6FE;
-    border-color: rgba(167, 139, 250, 0.45);
+    color: #bae6fd;
+    border-color: rgba(56, 189, 248, 0.45);
 }

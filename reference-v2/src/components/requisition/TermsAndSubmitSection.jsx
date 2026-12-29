@@ -15,11 +15,10 @@ export default function TermsAndSubmitSection({
   };
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-card)] backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-xl space-y-6 font-inter">
-      <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-4">
-        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-orange)]" />
-          TERMS & HARDWARE USAGE POLICIES
+    <div className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-7 space-y-5 font-inter">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
+        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
+          Hardware Usage Policy
         </h3>
       </div>
 
@@ -42,7 +41,7 @@ export default function TermsAndSubmitSection({
           id="policy-consent"
           checked={!!formData.agreedToPolicies}
           onChange={handleCheckboxChange}
-          className="mt-1 w-5 h-5 rounded border-[var(--border-card)] bg-[var(--bg-secondary)] text-[var(--accent-purple)] focus:ring-[var(--accent-purple)] cursor-pointer"
+          className="mt-1 w-5 h-5 rounded border-[var(--border-card)] bg-[var(--bg-secondary)] text-[var(--accent-steel)] focus:ring-[var(--accent-steel)] cursor-pointer"
         />
         <label htmlFor="policy-consent" className="text-xs sm:text-sm text-[var(--text-primary)] cursor-pointer select-none leading-relaxed font-inter">
           I have read and agree to all <span className="requisition-accent font-semibold">Robotics Club Hardware Usage Policies</span>. I accept full financial and disciplinary responsibility for the proper care and timely return of all issued components.

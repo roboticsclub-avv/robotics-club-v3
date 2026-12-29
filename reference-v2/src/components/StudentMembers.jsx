@@ -112,7 +112,7 @@ export default function StudentMembers() {
                 {/* 1. Revealed Text + View Button */}
                 <div className={styles.cardText}>
                   <h2 className={styles.cyberGlowText}>{member.name}</h2>
-                  <h2 className={styles.purpleText}>{member.role}</h2>
+                  <h2 className={styles.roleAccentText}>{member.role}</h2>
                   <p>{member.quote}</p>
 
                   <button
@@ -157,8 +157,11 @@ export default function StudentMembers() {
                 />
               </div>
 
-              {/* Static Domain Title below card */}
-              <h3 className={styles.domainTitle}>{member.role}</h3>
+              {/* Always-visible Name & Role below card (crucial for mobile/touch screens without hover) */}
+              <div className={styles.memberMeta}>
+                <p className={styles.memberNameLabel}>{member.name}</p>
+                <h3 className={styles.domainTitle}>{member.role}</h3>
+              </div>
             </div>
           ))}
         </div>
@@ -171,20 +174,41 @@ export default function StudentMembers() {
             {selectedMember && (
               <motion.div
                 className={styles.modalOverlay}
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedMember.name}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.25 }}
                 onClick={() => setSelectedMember(null)}
               >
                 <motion.div
                   className={styles.modalContent}
-                  initial={{ scale: 0.92, y: 30, opacity: 0 }}
+                  initial={{ scale: 0.96, y: 16, opacity: 0 }}
                   animate={{ scale: 1, y: 0, opacity: 1 }}
-                  exit={{ scale: 0.92, y: 30, opacity: 0 }}
-                  transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                  exit={{ scale: 0.96, y: 16, opacity: 0 }}
+                  transition={{ duration: 0.22 }}
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <button
+                    type="button"
+                    className={styles.closeBtn}
+                    onClick={() => setSelectedMember(null)}
+                    aria-label="Close modal"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+
                   {/* Left Side: Photo */}
                   <div className={styles.modalLeft}>
                     <img
@@ -195,23 +219,6 @@ export default function StudentMembers() {
 
                   {/* Right Side: Info */}
                   <div className={styles.modalRight}>
-                    <button
-                      className={styles.closeBtn}
-                      onClick={() => setSelectedMember(null)}
-                      aria-label="Close modal"
-                    >
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M18 6L6 18M6 6l12 12" />
-                      </svg>
-                    </button>
-
                     <h2 className={styles.modalName}>{selectedMember.name}</h2>
                     <h3 className={styles.modalRole}>{selectedMember.role}</h3>
 

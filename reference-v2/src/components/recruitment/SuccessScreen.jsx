@@ -6,110 +6,47 @@ import Link from "next/link";
 export default function SuccessScreen() {
   return (
     <div
-      className="min-h-screen flex items-center justify-center"
+      className="min-h-screen flex items-center justify-center p-6"
       style={{ background: "var(--bg-primary)" }}
     >
-      {/* Ambient glow orbs */}
-      <div
-        className="fixed top-1/4 left-1/4 w-96 h-96 rounded-full pointer-events-none"
-        style={{
-          background: "var(--accent-purple-glow)",
-          filter: "blur(80px)",
-        }}
-      />
-      <div
-        className="fixed bottom-1/4 right-1/4 w-80 h-80 rounded-full pointer-events-none"
-        style={{
-          background: "var(--accent-teal-glow)",
-          filter: "blur(80px)",
-        }}
-      />
-
-      <div className="relative z-10 flex flex-col items-center text-center p-10 max-w-lg w-full mx-auto">
-        {/* Animated success icon */}
-        <div
-          className="relative w-24 h-24 rounded-full flex items-center justify-center mb-8"
-          style={{
-            background: "rgba(124, 58, 237, 0.12)",
-            border: "1.5px solid rgba(124, 58, 237, 0.35)",
-            boxShadow: "0 0 40px rgba(124, 58, 237, 0.25)",
-          }}
-        >
-          <svg
-            fill="none"
-            stroke="var(--accent-purple)"
-            viewBox="0 0 24 24"
-            className="w-10 h-10"
-            style={{ filter: "drop-shadow(0 0 8px var(--accent-purple))" }}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2.5"
-              d="M5 13l4 4L19 7"
-            />
+      <div className="relative z-10 flex flex-col items-center text-center p-10 max-w-md w-full mx-auto rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]">
+        <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-8 h-8">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
           </svg>
-          {/* Pulse ring */}
-          <span
-            className="absolute inset-0 rounded-full animate-ping"
-            style={{
-              background: "rgba(124, 58, 237, 0.08)",
-              border: "1px solid rgba(124, 58, 237, 0.2)",
-            }}
-          />
         </div>
 
-        {/* Status chip */}
-        <div
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 text-xs font-mono"
-          style={{
-            background: "rgba(124, 58, 237, 0.08)",
-            border: "1px solid rgba(124, 58, 237, 0.25)",
-            color: "var(--accent-purple)",
-          }}
-        >
-          <span
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ background: "var(--accent-purple)" }}
-          />
-          APPLICATION RECEIVED
+        <div className="px-3 py-1 rounded mb-4 text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--accent-orange-glow)] border border-[var(--border-card)] text-[var(--accent-orange)]">
+          Primary Member Application
         </div>
 
         <h2
-          className="text-3xl md:text-4xl font-black font-orbitron mb-4 leading-tight"
+          className="text-2xl md:text-3xl font-bold font-orbitron mb-3 leading-tight"
           style={{ color: "var(--text-primary)" }}
         >
-          YOU&apos;RE IN THE{" "}
-          <span style={{ color: "var(--accent-teal)" }}>QUEUE</span>
+          Under Review
         </h2>
 
         <p
-          className="text-sm leading-relaxed mb-10 max-w-sm font-inter"
+          className="text-sm leading-relaxed mb-8 font-inter"
           style={{ color: "var(--text-secondary)" }}
         >
-          Your application and credentials are successfully recorded. The
-          admissions board will review your profile — you can log in once
-          you&apos;re approved.
+          Your Primary Member application has been recorded. Once reviewed and approved by club leads, sign in to access Primary Member privileges.
         </p>
 
-        <div className="flex flex-col gap-3 w-full max-w-xs">
+        <div className="flex flex-col gap-3 w-full">
           <Link
-            href="/login"
-            className="w-full font-bold font-orbitron py-3.5 rounded-xl text-center text-sm transition-all hover:scale-[1.02]"
-            style={{
-              background: "linear-gradient(135deg, var(--accent-purple), var(--accent-teal))",
-              color: "#fff",
-              boxShadow: "0 0 24px rgba(124, 58, 237, 0.3)",
-            }}
+            href="/login?mode=primary"
+            className="w-full min-h-[46px] flex items-center justify-center font-semibold font-orbitron py-3 rounded-md text-center text-xs tracking-wider uppercase bg-[var(--accent-orange)] hover:brightness-105 text-white border border-[var(--text-primary)] shadow-[2px_2px_0px_var(--text-primary)] transition-all"
           >
-            CHECK LOGIN STATUS
+            Go to Primary Member Login →
           </Link>
           <Link
             href="/"
-            className="text-xs font-mono transition-colors hover:opacity-80"
+            className="text-xs font-mono transition-colors hover:opacity-80 pt-1"
             style={{ color: "var(--text-muted)" }}
           >
-            ← Return to Home
+            ← Back to Home
           </Link>
         </div>
       </div>

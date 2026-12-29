@@ -12,7 +12,7 @@ export default function RequisitionDetailModal({ request, user, onClose, onReque
   const statusColors = {
     pending: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     approved: "bg-teal-500/15 text-teal-300 border-teal-500/30",
-    issued: "bg-[var(--accent-purple-glow)] requisition-accent border-[var(--accent-purple)]/40",
+    issued: "bg-[var(--accent-steel-glow)] requisition-accent border-[var(--accent-steel)]/40",
     returned: "bg-gray-500/15 text-gray-300 border-gray-500/30",
     rejected: "bg-red-500/15 text-red-300 border-red-500/30",
     overdue: "bg-red-500/25 text-red-300 border-red-500/40 animate-pulse",
@@ -149,7 +149,7 @@ export default function RequisitionDetailModal({ request, user, onClose, onReque
             onClick={handlePDFDownload}
             className="px-5 py-2.5 rounded-xl bg-[var(--bg-card-hover)] hover:bg-[var(--bg-card)] text-[var(--text-primary)] text-xs font-mono font-bold border border-[var(--border-card)] transition-all flex items-center gap-2 shadow-sm"
           >
-            <span>📄</span> Download Official PDF
+            Download Official PDF
           </button>
 
           {isIssued && onRequestExtension && (
@@ -158,7 +158,7 @@ export default function RequisitionDetailModal({ request, user, onClose, onReque
                 onClose();
                 onRequestExtension(request);
               }}
-              className="px-5 py-2.5 rounded-xl bg-[var(--accent-purple)] hover:brightness-110 text-white font-orbitron font-bold text-xs tracking-wider transition-all shadow-lg shadow-[var(--accent-purple-glow)]"
+              className="px-5 py-2.5 rounded-xl bg-[var(--accent-steel)] hover:brightness-110 text-white font-orbitron font-bold text-xs tracking-wider transition-all shadow-lg shadow-[var(--accent-steel-glow)]"
             >
               Request Extension
             </button>

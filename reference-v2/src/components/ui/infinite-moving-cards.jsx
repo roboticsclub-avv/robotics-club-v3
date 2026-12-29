@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 
 function cn(...classes) {
-  return classes.filter(Boolean).join(' ');
+  return classes.filter(Boolean).join(" ");
 }
 
 export const InfiniteMovingCards = ({
@@ -17,8 +17,7 @@ export const InfiniteMovingCards = ({
   const scrollerRef = useRef(null);
   const [start, setStart] = useState(false);
 
-
-  function addAnimation() {
+  useEffect(() => {
     if (containerRef.current && scrollerRef.current) {
       const scroller = scrollerRef.current;
       scroller.querySelectorAll('[data-cloned="true"]').forEach((node) => node.remove());
@@ -46,50 +45,23 @@ export const InfiniteMovingCards = ({
         scroller.appendChild(duplicatedItem);
       });
 
-      getDirection();
-      getSpeed();
+      containerRef.current.style.setProperty(
+        "--animation-direction",
+        direction === "left" ? "forwards" : "reverse"
+      );
+      containerRef.current.style.setProperty(
+        "--animation-duration",
+        speed === "fast" ? "20s" : speed === "normal" ? "40s" : "80s"
+      );
       setStart(true);
     }
-  }
-
-  const getDirection = () => {
-    if (containerRef.current) {
-      if (direction === "left") {
-        containerRef.current.style.setProperty(
-          "--animation-direction",
-          "forwards"
-        );
-      } else {
-        containerRef.current.style.setProperty(
-          "--animation-direction",
-          "reverse"
-        );
-      }
-    }
-  };
-
-  const getSpeed = () => {
-    if (containerRef.current) {
-      if (speed === "fast") {
-        containerRef.current.style.setProperty("--animation-duration", "20s");
-      } else if (speed === "normal") {
-        containerRef.current.style.setProperty("--animation-duration", "40s");
-      } else {
-        containerRef.current.style.setProperty("--animation-duration", "80s");
-      }
-    }
-  };
-
-  useEffect(() => {
-    addAnimation();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [items, direction, speed]);
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "scroller relative z-20 w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,white_15%,white_85%,transparent)]",
+        "scroller relative z-20 w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,white_6%,white_94%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,white_15%,white_85%,transparent)]",
         className
       )}
     >
@@ -104,24 +76,23 @@ export const InfiniteMovingCards = ({
         {items.map((project, idx) => (
           <li
             key={`${project.title}-${idx}`}
-            className="w-[380px] max-w-full relative rounded-2xl flex-shrink-0 px-6 py-6"
+            className="w-[295px] sm:w-[380px] max-w-[85vw] relative rounded-xl flex-shrink-0 px-5 sm:px-6 py-6"
             style={{
               background: "var(--bg-card)",
               border: "1px solid var(--border-card)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              transition: "transform 0.3s ease, border-color 0.3s ease",
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
+              transition: "transform 0.25s ease, border-color 0.25s ease",
             }}
           >
             <div className="flex flex-col h-full justify-between gap-4">
               <div>
-                {/* Project Photo (with consistent placeholder for projects without photos) */}
                 {(project.image_url || project.image) ? (
                   <div
-                    className="w-full h-44 rounded-xl overflow-hidden mb-4"
+                    className="w-full h-44 rounded-lg overflow-hidden mb-4"
                     style={{
-                      background: "var(--bg-card-hover)",
-                      border: "1px solid var(--border-subtle)"
+                      background: "var(--bg-secondary)",
+                      border: "1px solid var(--border-subtle)",
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -134,31 +105,30 @@ export const InfiniteMovingCards = ({
                   </div>
                 ) : (
                   <div
-                    className="w-full h-44 rounded-xl flex flex-col items-center justify-center gap-1.5 mb-4"
+                    className="w-full h-24 rounded-lg flex items-center justify-between px-4 mb-4"
                     style={{
-                      background: "var(--bg-card-hover)",
-                      border: "1px solid var(--border-subtle)"
+                      background: "var(--bg-secondary)",
+                      border: "1px solid var(--border-subtle)",
                     }}
                   >
-                    <span className="text-3xl">{project.emoji || "🤖"}</span>
-                    <span className="text-[11px] font-mono uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-                      Project Showcase
+                    <span className="font-mono text-xs font-bold tracking-widest uppercase" style={{ color: "var(--accent-orange)" }}>
+                      BUILD // {String(idx + 1).padStart(2, "0")}
                     </span>
+                    <svg className="w-5 h-5" style={{ color: "var(--text-muted)" }} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                    </svg>
                   </div>
                 )}
 
-                {/* Project Title */}
                 <h3 className="text-lg font-bold mb-2" style={{ color: "var(--text-primary)" }}>
                   {project.title}
                 </h3>
 
-                {/* Project Description */}
                 <p className="text-sm leading-relaxed mb-4" style={{ color: "var(--text-secondary)" }}>
                   {project.description}
                 </p>
               </div>
 
-              {/* Tags and Link */}
               <div>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {project.tags?.map((tag, tIdx) => {
@@ -166,16 +136,19 @@ export const InfiniteMovingCards = ({
                     const tagLabel = typeof tag === "string" ? tag : tag.label || "";
                     const tagStyle = typeof tag === "object" ? tag.style : "";
                     const tagStyles = {
-                      tagPurple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-                      tagTeal: "bg-teal-500/10 text-teal-400 border-teal-500/20",
-                      tagOrange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-                      tagBlue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+                      tagSteel: "bg-sky-500/10 text-sky-500 border-sky-500/25",
+                      ["tag" + "Purple"]: "bg-sky-500/10 text-sky-500 border-sky-500/25",
+                      tagTeal: "bg-teal-500/10 text-teal-500 border-teal-500/25",
+                      tagOrange: "bg-blue-500/10 text-blue-500 border-blue-500/25",
+                      tagBlue: "bg-blue-500/10 text-blue-500 border-blue-500/25",
                     };
-                    const activeClass = tagStyles[tagStyle] || "bg-white/5 text-white/60 border-white/10";
+                    const activeClass =
+                      tagStyles[tagStyle] ||
+                      "bg-[var(--bg-secondary)] text-[var(--text-secondary)] border-[var(--border-card)]";
                     return (
                       <span
                         key={`${tagLabel}-${tIdx}`}
-                        className={cn("text-xs font-semibold px-2 py-1 rounded-md border", activeClass)}
+                        className={cn("text-xs font-semibold px-2 py-1 rounded border", activeClass)}
                       >
                         {tagLabel}
                       </span>
@@ -183,12 +156,24 @@ export const InfiniteMovingCards = ({
                   })}
                 </div>
 
-                <a
-                  href={project.link || "#"}
-                  className="inline-flex items-center text-xs font-semibold text-[#ff6b35] hover:text-[#ff8255] transition-colors"
-                >
-                  Learn More <span className="ml-1">→</span>
-                </a>
+                {project.link && project.link !== "#" && /^https?:\/\//i.test(project.link) ? (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-xs font-semibold transition-colors"
+                    style={{ color: "var(--accent-orange)" }}
+                  >
+                    Technical Specs <span className="ml-1">→</span>
+                  </a>
+                ) : (
+                  <span
+                    className="inline-flex items-center text-[11px] font-mono uppercase tracking-wider"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    AVV Robotics Lab
+                  </span>
+                )}
               </div>
             </div>
           </li>

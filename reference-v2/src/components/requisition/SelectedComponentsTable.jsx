@@ -26,14 +26,13 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
   };
 
   return (
-    <div className="bg-[var(--bg-card)] border border-[var(--border-card)] backdrop-blur-md rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 font-inter">
-      <div className="flex items-center justify-between border-b border-[var(--border-card)] pb-4">
-        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-wider flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent-teal)]" />
-          SELECTED HARDWARE REQUISITION ITEMS ({selectedItems.length})
+    <div className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-7 space-y-4 font-inter">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3.5">
+        <h3 className="font-orbitron text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight">
+          Selected Items ({selectedItems.length})
         </h3>
-        <span className="text-xs sm:text-sm text-[var(--text-secondary)] font-mono">
-          Total Items: {selectedItems.reduce((acc, i) => acc + (i.qty || 1), 0)}
+        <span className="text-xs text-[var(--text-secondary)] font-mono">
+          Units: {selectedItems.reduce((acc, i) => acc + (i.qty || 1), 0)}
         </span>
       </div>
 
@@ -44,17 +43,81 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
       )}
 
       {selectedItems.length === 0 ? (
-        <div className="text-center py-10 border border-dashed border-[var(--border-card)] rounded-2xl space-y-2 bg-[var(--bg-secondary)]">
-          <div className="text-3xl text-[var(--text-muted)]">📦</div>
+        <div className="text-center py-10 border border-dashed border-[var(--border-card)] rounded-xl space-y-2 bg-[var(--bg-secondary)]">
           <p className="text-sm text-[var(--text-primary)] font-bold font-orbitron">
-            No components added to requisition list yet.
+            No components added to requisition list
           </p>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Use the Component Selector above to add hardware items.
+            Use the component selector above to add hardware items.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          {/* Mobile Stacked Cards (< 640px) */}
+          <div className="sm:hidden space-y-3">
+            {selectedItems.map((item, index) => {
+              const stockAvailable = item.availableQuantity ?? item.available_at_request_time ?? 0;
+              const isOverStock = item.qty > stockAvailable;
+              return (
+                <div
+                  key={`${item.id}-${index}-mobile`}
+                  className="p-4 rounded-lg bg-[var(--bg-card)] border border-[var(--border-card)] space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="font-semibold text-[var(--text-primary)] block text-sm">
+                        {item.name}
+                      </span>
+                      <span className="text-xs text-[var(--text-muted)] font-mono">
+                        {item.category || "General"} · {stockAvailable} in stock
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(index)}
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-medium"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase mb-1">
+                        Qty
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={stockAvailable}
+                        value={item.qty}
+                        onChange={(e) => handleQtyChange(index, e.target.value)}
+                        className={`w-full min-h-[42px] text-center bg-[var(--bg-secondary)] border rounded-lg px-2 py-1.5 text-base text-[var(--text-primary)] focus:outline-none ${
+                          isOverStock
+                            ? "border-red-500 text-red-400"
+                            : "border-[var(--border-card)] focus:border-[var(--accent-steel)]"
+                        }`}
+                      />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="block text-[10px] font-mono text-[var(--text-muted)] uppercase mb-1">
+                        Remarks
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Optional notes..."
+                        value={item.remarks || ""}
+                        onChange={(e) => handleRemarksChange(index, e.target.value)}
+                        className="w-full min-h-[42px] bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-3 py-1.5 text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (>= 640px) */}
+          <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-[var(--border-card)] text-[var(--text-secondary)] font-mono">
@@ -85,7 +148,7 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
                               className="object-cover"
                             />
                           ) : (
-                            <span className="text-sm">⚙️</span>
+                            <span className="text-[10px] font-mono text-[var(--text-muted)]">HW</span>
                           )}
                         </div>
                         <div>
@@ -99,7 +162,7 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
 
                     {/* Category */}
                     <td className="py-3.5 px-3">
-                      <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-purple-glow)] requisition-accent border border-[var(--border-card)] text-xs font-medium">
+                      <span className="px-2.5 py-1 rounded-lg bg-[var(--accent-steel-glow)] requisition-accent border border-[var(--border-card)] text-xs font-medium">
                         {item.category || "General"}
                       </span>
                     </td>
@@ -115,7 +178,7 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
                         className={`w-16 text-center bg-[var(--bg-secondary)] border rounded-lg px-2 py-1.5 text-xs sm:text-sm text-[var(--text-primary)] focus:outline-none ${
                           isOverStock
                             ? "border-red-500 bg-red-950/30 text-red-300"
-                            : "border-[var(--border-card)] focus:border-[var(--accent-purple)]"
+                            : "border-[var(--border-card)] focus:border-[var(--accent-steel)]"
                         }`}
                       />
                       {isOverStock && (
@@ -132,10 +195,10 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
                           rel="noopener noreferrer"
                           className="text-xs requisition-accent hover:underline flex items-center gap-1 font-medium"
                         >
-                          📄 Manual
+                          Datasheet ↗
                         </a>
                       ) : (
-                        <span className="text-xs text-[var(--text-muted)] italic font-mono">Coming Soon</span>
+                        <span className="text-xs text-[var(--text-muted)] font-mono">—</span>
                       )}
                     </td>
 
@@ -146,7 +209,7 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
                         placeholder="Notes..."
                         value={item.remarks || ""}
                         onChange={(e) => handleRemarksChange(index, e.target.value)}
-                        className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-purple)]"
+                        className="w-full bg-[var(--bg-secondary)] border border-[var(--border-card)] rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-steel)]"
                       />
                     </td>
 
@@ -165,7 +228,8 @@ export default function SelectedComponentsTable({ selectedItems, setSelectedItem
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
