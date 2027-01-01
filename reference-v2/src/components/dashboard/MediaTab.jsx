@@ -91,6 +91,50 @@ function readEntryFiles(entry) {
   return Promise.resolve([]);
 }
 
+async function uploadBatchToSupabase(photosToUpload, folderSlug, onProgress) {
+  const total = photosToUpload.length;
+  onProgress({ done: 0, total });
+
+  const uploadedMap = new Map();
+  let completed = 0;
+  let nextIndex = 0;
+  const folderPath = `folders/${folderSlug}_${Date.now()}`;
+
+  const worker = async () => {
+    while (nextIndex < total) {
+      const currentIdx = nextIndex;
+      nextIndex += 1;
+      const item = photosToUpload[currentIdx];
+      const fileExt = item.file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const fileName = `${folderPath}/${String(currentIdx + 1).padStart(3, "0")}_${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, item.file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: item.file.type || undefined
+        });
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } = supabase.storage
+        .from("gallery")
+        .getPublicUrl(fileName);
+
+      uploadedMap.set(item.id, publicUrlData.publicUrl);
+      completed += 1;
+      onProgress({ done: completed, total });
+    }
+  };
+
+  const workers = Array.from(
+    { length: Math.min(UPLOAD_CONCURRENCY, total) },
+    () => worker()
+  );
+  await Promise.all(workers);
+  return uploadedMap;
+}
+
 export default function MediaTab() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -306,50 +350,6 @@ export default function MediaTab() {
     }
   };
 
-  const uploadBatchToSupabase = async (photosToUpload, folderSlug) => {
-    const total = photosToUpload.length;
-    setUploadStatus({ done: 0, total });
-
-    const uploadedMap = new Map();
-    let completed = 0;
-    let nextIndex = 0;
-    const folderPath = `folders/${folderSlug}_${Date.now()}`;
-
-    const worker = async () => {
-      while (nextIndex < total) {
-        const currentIdx = nextIndex;
-        nextIndex += 1;
-        const item = photosToUpload[currentIdx];
-        const fileExt = item.file.name.split(".").pop()?.toLowerCase() || "jpg";
-        const fileName = `${folderPath}/${String(currentIdx + 1).padStart(3, "0")}_${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from("gallery")
-          .upload(fileName, item.file, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: item.file.type || undefined
-          });
-        if (uploadError) throw uploadError;
-
-        const { data: publicUrlData } = supabase.storage
-          .from("gallery")
-          .getPublicUrl(fileName);
-
-        uploadedMap.set(item.id, publicUrlData.publicUrl);
-        completed += 1;
-        setUploadStatus({ done: completed, total });
-      }
-    };
-
-    const workers = Array.from(
-      { length: Math.min(UPLOAD_CONCURRENCY, total) },
-      () => worker()
-    );
-    await Promise.all(workers);
-    return uploadedMap;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !date) {
@@ -372,7 +372,11 @@ export default function MediaTab() {
     try {
       let uploadedMap = new Map();
       if (pendingPhotos.length > 0) {
-        uploadedMap = await uploadBatchToSupabase(pendingPhotos, slugifyFolderName(title));
+        uploadedMap = await uploadBatchToSupabase(
+          pendingPhotos,
+          slugifyFolderName(title),
+          setUploadStatus
+        );
       }
 
       const newlyUploadedUrls = pendingPhotos
