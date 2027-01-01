@@ -495,199 +495,325 @@
 }
 
 /* ========================================= */
-/* TEAM-WISE STUDENT MEMBERS DIRECTORY       */
+/* MINIMAL GEN-Z TEAM DROPDOWN ROSTER        */
 /* ========================================= */
 .directoryWrapper {
-  max-width: 1360px;
-  margin: 4.5rem auto 1rem;
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--border-subtle, #1e293b);
+  max-width: 980px;
+  margin: 4.5rem auto 1.5rem;
+  padding: 0 0.25rem;
   text-align: left;
 }
 
 .directoryHeader {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 2.25rem;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+}
+
+.directoryTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .directoryTitle {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 800;
-  letter-spacing: 2px;
+  letter-spacing: 0.16em;
   color: var(--text-primary, #ffffff);
   margin: 0;
 }
 
 .directorySummary {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  color: var(--text-secondary, #94a3b8);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted, #94a3b8);
 }
 
-.teamsStack {
-  display: flex;
-  flex-direction: column;
-  gap: 2.25rem;
+.expandAllBtn {
+  background: transparent;
+  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.25));
+  border-radius: 999px;
+  padding: 0.42rem 0.95rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary, #cbd5e1);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
-.teamGroup {
+.expandAllBtn:hover {
+  border-color: var(--accent-steel, #8DB8E3);
+  color: var(--accent-steel, #8DB8E3);
+  background: rgba(141, 184, 227, 0.08);
+}
+
+.accordionList {
   display: flex;
   flex-direction: column;
+}
+
+.accordionItem {
+  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
+  transition: border-color 0.25s ease;
+}
+
+.accordionItemOpen {
+  border-bottom-color: rgba(141, 184, 227, 0.45);
+}
+
+.accordionTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
+  padding: 1.25rem 0.5rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+  transition: background 0.22s ease, padding-left 0.22s ease;
 }
 
-.teamGroupHeader {
+.accordionTrigger:hover {
+  background: rgba(141, 184, 227, 0.045);
+  padding-left: 0.85rem;
+}
+
+.accordionTriggerLeft {
   display: flex;
   align-items: center;
   gap: 1rem;
+  min-width: 0;
+}
+
+.teamIndex {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted, #64748b);
+  transition: color 0.22s ease;
+}
+
+.accordionTrigger:hover .teamIndex,
+.accordionItemOpen .teamIndex {
+  color: var(--accent-steel, #8DB8E3);
 }
 
 .teamGroupTitle {
-  font-family: var(--font-orbitron), 'Orbitron', sans-serif;
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--text-primary, #ffffff);
-  margin: 0;
-  white-space: nowrap;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary, #f8fafc);
+  transition: transform 0.22s ease;
 }
 
-.teamGroupRule {
-  flex: 1;
-  height: 1px;
-  background: var(--border-subtle, rgba(148, 163, 184, 0.25));
-}
-
-.teamGroupCount {
+.teamCountPill {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  padding: 0.25rem 0.65rem;
+  letter-spacing: 0.06em;
+  padding: 0.18rem 0.52rem;
   border-radius: 999px;
-  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.28));
-  color: var(--text-secondary, #cbd5e1);
-  background: var(--bg-secondary, rgba(15, 23, 42, 0.5));
-  white-space: nowrap;
+  color: var(--text-muted, #94a3b8);
+  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.24));
+  background: rgba(148, 163, 184, 0.06);
 }
 
-.teamRosterGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-  gap: 0.95rem;
-}
-
-.rosterCard {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.95rem 1.05rem;
-  border-radius: 10px;
-  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.22));
-  background: var(--bg-secondary, rgba(15, 23, 42, 0.65));
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.rosterCard:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-steel, #8DB8E3);
-}
-
-.rosterCardLead {
-  border-color: rgba(141, 184, 227, 0.5);
-}
-
-.rosterCardExecutive {
-  border-color: rgba(141, 184, 227, 0.32);
-}
-
-.rosterAvatar {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  display: flex;
+.plusIcon {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-orbitron), 'Orbitron', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  color: var(--accent-steel, #8DB8E3);
-  background: rgba(141, 184, 227, 0.12);
-  border: 1px solid rgba(141, 184, 227, 0.28);
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--text-secondary, #94a3b8);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.22s ease,
+    border-color 0.22s ease,
+    background 0.22s ease;
+  flex-shrink: 0;
 }
 
-.rosterInfo {
+.accordionTrigger:hover .plusIcon {
+  color: var(--accent-steel, #8DB8E3);
+  border-color: rgba(141, 184, 227, 0.3);
+}
+
+.plusIconOpen {
+  transform: rotate(45deg);
+  color: var(--accent-steel, #8DB8E3);
+  border-color: rgba(141, 184, 227, 0.38);
+  background: rgba(141, 184, 227, 0.1);
+}
+
+.accordionPanel {
+  overflow: hidden;
+}
+
+.rosterList {
+  padding: 0.25rem 0.5rem 1.35rem 2.7rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.rosterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) auto minmax(0, 0.85fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.72rem 0.65rem;
+  border-radius: 8px;
+  transition: background 0.18s ease;
+}
+
+.rosterRow + .rosterRow {
+  border-top: 1px dashed rgba(148, 163, 184, 0.14);
+}
+
+.rosterRow:hover {
+  background: rgba(141, 184, 227, 0.06);
+}
+
+.rosterRowMain {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   min-width: 0;
-  flex: 1;
+}
+
+.rosterDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: rgba(148, 163, 184, 0.45);
+}
+
+.rosterDotLead {
+  background: var(--accent-steel, #8DB8E3);
+  box-shadow: 0 0 8px rgba(141, 184, 227, 0.7);
+}
+
+.rosterDotExecutive {
+  background: var(--text-secondary, #cbd5e1);
 }
 
 .rosterName {
   font-family: var(--font-inter), sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-primary, #ffffff);
-  margin: 0 0 0.2rem 0;
-  line-height: 1.25;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
-.rosterRole {
+.rosterRolePill {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.66rem;
+  font-weight: 500;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: lowercase;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.22));
   color: var(--text-secondary, #94a3b8);
-  margin: 0 0 0.2rem 0;
+  background: transparent;
+  white-space: nowrap;
 }
 
 .rosterRoleLead {
   color: var(--accent-steel, #8DB8E3);
+  border-color: rgba(141, 184, 227, 0.42);
+  background: rgba(141, 184, 227, 0.1);
 }
 
 .rosterRoleExecutive {
   color: var(--text-primary, #e2e8f0);
+  border-color: rgba(148, 163, 184, 0.36);
+  background: rgba(148, 163, 184, 0.08);
 }
 
 .rosterMeta {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
-  color: var(--text-muted, #94a3b8);
-  margin: 0;
+  font-size: 0.7rem;
+  color: var(--text-muted, #64748b);
+  text-align: right;
+  white-space: nowrap;
 }
 
-:global(.theme-aurora) .rosterCardLead {
-  border-color: rgba(75, 126, 179, 0.45);
+/* Aurora Light Theme Tuning */
+:global(.theme-aurora) .accordionItemOpen {
+  border-bottom-color: rgba(75, 126, 179, 0.45);
 }
 
-:global(.theme-aurora) .rosterAvatar {
-  color: #2f5f91;
-  background: rgba(75, 126, 179, 0.12);
-  border-color: rgba(75, 126, 179, 0.3);
+:global(.theme-aurora) .accordionTrigger:hover {
+  background: rgba(75, 126, 179, 0.06);
+}
+
+:global(.theme-aurora) .rosterRow:hover {
+  background: rgba(75, 126, 179, 0.07);
+}
+
+:global(.theme-aurora) .rosterDotLead {
+  background: #3b6ea5;
+  box-shadow: 0 0 6px rgba(59, 110, 165, 0.45);
 }
 
 :global(.theme-aurora) .rosterRoleLead {
-  color: #2f5f91;
+  color: #265180;
+  border-color: rgba(59, 110, 165, 0.4);
+  background: rgba(75, 126, 179, 0.1);
 }
 
 :global(.theme-aurora) .rosterRoleExecutive {
   color: #1e293b;
+  border-color: rgba(30, 41, 59, 0.25);
+  background: rgba(30, 41, 59, 0.05);
 }
 
-@media (max-width: 640px) {
+:global(.theme-aurora) .expandAllBtn:hover,
+:global(.theme-aurora) .accordionTrigger:hover .teamIndex,
+:global(.theme-aurora) .accordionItemOpen .teamIndex,
+:global(.theme-aurora) .plusIconOpen {
+  color: #265180;
+  border-color: rgba(59, 110, 165, 0.4);
+}
+
+@media (max-width: 680px) {
   .directoryWrapper {
-    margin-top: 3rem;
-    padding-top: 2rem;
+    margin-top: 3.25rem;
   }
 
-  .teamRosterGrid {
-    grid-template-columns: 1fr;
+  .teamGroupTitle {
+    font-size: 1rem;
+  }
+
+  .rosterList {
+    padding: 0.15rem 0.15rem 1.15rem 1rem;
+  }
+
+  .rosterRow {
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 0.75rem;
+    padding: 0.75rem 0.45rem;
+  }
+
+  .rosterMeta {
+    grid-column: 1 / -1;
+    text-align: left;
+    padding-left: 1.05rem;
+    font-size: 0.67rem;
   }
 }
