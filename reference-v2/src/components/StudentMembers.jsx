@@ -77,6 +77,7 @@ const teamDirectory = [
       { name: 'Shashwat Mishra', role: 'President', tier: 'lead', year: '3rd Year', branch: 'CSE-AI' },
       { name: 'K. Geetha Akshaya SR', role: 'Vice President', tier: 'lead', year: '3rd Year', branch: 'CCE' },
       { name: 'K. Venkata Sahith', role: 'General Secretary', tier: 'lead', year: '3rd Year', branch: 'CSE-AI' },
+      { name: 'Haseeb Rahaman', role: 'Technical Team Lead', tier: 'lead', year: '2nd Year', branch: 'CCE' },
     ],
   },
   {
@@ -138,7 +139,9 @@ const teamDirectory = [
   },
 ];
 
-const totalDirectoryMembers = teamDirectory.reduce((sum, team) => sum + team.members.length, 0);
+const totalDirectoryMembers = new Set(
+  teamDirectory.flatMap((team) => team.members.map((member) => member.name))
+).size;
 
 export default function StudentMembers() {
   const [selectedMember, setSelectedMember] = useState(null);
