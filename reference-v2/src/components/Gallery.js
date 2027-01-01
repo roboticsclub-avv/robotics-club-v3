@@ -6,10 +6,34 @@ import styles from "./Gallery.module.css";
 import TextAnimation from "./ui/scroll-text";
 import { supabase } from "@/lib/supabase";
 
+function getAlbumPhotos(item) {
+  const seen = new Set();
+  const result = [];
+  const push = (entry) => {
+    const url =
+      typeof entry === "string"
+        ? entry.trim()
+        : entry && typeof entry === "object" && typeof entry.url === "string"
+          ? entry.url.trim()
+          : "";
+    if (url && !seen.has(url)) {
+      seen.add(url);
+      result.push(url);
+    }
+  };
+  if (item?.url) push(item.url);
+  if (Array.isArray(item?.photos)) {
+    item.photos.forEach(push);
+  }
+  return result;
+}
+
 export default function Gallery() {
   const [galleryItems, setGalleryItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [activeAlbumIndex, setActiveAlbumIndex] = useState(null);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [viewMode, setViewMode] = useState("single"); // "single" | "grid"
   const [failedImages, setFailedImages] = useState({});
   const [mounted, setMounted] = useState(false);
 
@@ -30,46 +54,70 @@ export default function Gallery() {
     fetchGallery();
   }, []);
 
-  const openLightbox = (index) => {
-    setLightboxIndex(index);
+  const openAlbum = (index) => {
+    setActiveAlbumIndex(index);
+    setActivePhotoIndex(0);
+    setViewMode("single");
   };
 
   const closeLightbox = useCallback(() => {
-    setLightboxIndex(null);
+    setActiveAlbumIndex(null);
+    setActivePhotoIndex(0);
+    setViewMode("single");
   }, []);
+
+  const activeAlbum = activeAlbumIndex !== null ? galleryItems[activeAlbumIndex] : null;
+  const activeAlbumPhotos = activeAlbum ? getAlbumPhotos(activeAlbum) : [];
+  const hasMultiplePhotos = activeAlbumPhotos.length > 1;
+  const activePhotoUrl = activeAlbumPhotos[activePhotoIndex] || activeAlbum?.url || "";
 
   const navigateLightbox = useCallback(
     (direction) => {
-      setLightboxIndex((prev) => {
-        if (prev === null || galleryItems.length === 0) return null;
-        let nextIndex = prev + direction;
-        if (nextIndex < 0) nextIndex = galleryItems.length - 1;
-        if (nextIndex >= galleryItems.length) nextIndex = 0;
-        return nextIndex;
-      });
+      if (activeAlbumIndex === null || galleryItems.length === 0) return;
+
+      if (activeAlbumPhotos.length > 1) {
+        setActivePhotoIndex((prev) => {
+          let next = prev + direction;
+          if (next < 0) next = activeAlbumPhotos.length - 1;
+          if (next >= activeAlbumPhotos.length) next = 0;
+          return next;
+        });
+      } else {
+        setActiveAlbumIndex((prev) => {
+          if (prev === null || galleryItems.length === 0) return null;
+          let nextIndex = prev + direction;
+          if (nextIndex < 0) nextIndex = galleryItems.length - 1;
+          if (nextIndex >= galleryItems.length) nextIndex = 0;
+          return nextIndex;
+        });
+        setActivePhotoIndex(0);
+      }
     },
-    [galleryItems.length]
+    [activeAlbumIndex, activeAlbumPhotos.length, galleryItems.length]
   );
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (lightboxIndex === null) return;
+      if (activeAlbumIndex === null) return;
       if (e.key === "Escape") closeLightbox();
-      if (e.key === "ArrowRight") navigateLightbox(1);
-      if (e.key === "ArrowLeft") navigateLightbox(-1);
+      if (viewMode === "single") {
+        if (e.key === "ArrowRight") navigateLightbox(1);
+        if (e.key === "ArrowLeft") navigateLightbox(-1);
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [lightboxIndex, closeLightbox, navigateLightbox]);
+  }, [activeAlbumIndex, viewMode, closeLightbox, navigateLightbox]);
 
   useEffect(() => {
-    document.body.style.overflow = lightboxIndex !== null ? "hidden" : "";
+    document.body.style.overflow = activeAlbumIndex !== null ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [lightboxIndex]);
+  }, [activeAlbumIndex]);
 
-  const activeItem = lightboxIndex !== null ? galleryItems[lightboxIndex] : null;
+  const hasSafeExternalLink =
+    activeAlbum?.hyperlink && /^https?:\/\//i.test(activeAlbum.hyperlink);
 
   return (
     <section className={`section ${styles.gallery}`} id="gallery">
@@ -109,19 +157,22 @@ export default function Gallery() {
         ) : (
           <div className={styles.masonryGrid}>
             {galleryItems.map((item, index) => {
+              const photos = getAlbumPhotos(item);
+              const coverUrl = photos[0] || item.url;
+              const photoCount = photos.length;
               const hasFailed = Boolean(failedImages[item.id]);
+              const canOpen = !hasFailed || photoCount > 1;
+
               return (
                 <div
                   key={item.id}
                   className={`glass-card ${styles.galleryCard}`}
                   onClick={() => {
-                    if (item.hyperlink && /^https?:\/\//i.test(item.hyperlink)) {
-                      window.open(item.hyperlink, "_blank", "noopener,noreferrer");
-                    } else if (!hasFailed) {
-                      openLightbox(index);
+                    if (canOpen) {
+                      openAlbum(index);
                     }
                   }}
-                  style={{ cursor: hasFailed ? "default" : "pointer" }}
+                  style={{ cursor: canOpen ? "pointer" : "default" }}
                 >
                   <div className={styles.imageContainer}>
                     {hasFailed ? (
@@ -133,17 +184,27 @@ export default function Gallery() {
                           viewBox="0 0 24 24"
                           aria-hidden="true"
                         >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.5}
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                          />
                         </svg>
                         <span className={styles.categoryBadge}>{item.category}</span>
-                        <h3 className={styles.cardTitle} style={{ color: "#f8fafc" }}>{item.title}</h3>
-                        <span className={styles.cardDate}>{item.date}</span>
+                        <h3 className={styles.cardTitle} style={{ color: "#f8fafc" }}>
+                          {item.title}
+                        </h3>
+                        <span className={styles.cardDate}>
+                          {item.date}
+                          {photoCount > 1 ? ` • ${photoCount} photos` : ""}
+                        </span>
                       </div>
                     ) : (
                       <>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={item.url}
+                          src={coverUrl}
                           alt={item.title}
                           className={styles.image}
                           loading="lazy"
@@ -151,10 +212,36 @@ export default function Gallery() {
                             setFailedImages((prev) => ({ ...prev, [item.id]: true }))
                           }
                         />
+                        {photoCount > 1 && (
+                          <div
+                            className={styles.folderBadge}
+                            aria-label={`${photoCount} photos in album`}
+                          >
+                            <svg
+                              width="12"
+                              height="12"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                            <span>{photoCount} PHOTOS</span>
+                          </div>
+                        )}
                         <div className={styles.cardOverlay}>
                           <span className={styles.categoryBadge}>{item.category}</span>
-                          <h3 className={styles.cardTitle} style={{ color: "#ffffff" }}>{item.title}</h3>
-                          <span className={styles.cardDate} style={{ color: "#cbd5e1" }}>{item.date}</span>
+                          <h3 className={styles.cardTitle} style={{ color: "#ffffff" }}>
+                            {item.title}
+                          </h3>
+                          <span className={styles.cardDate} style={{ color: "#cbd5e1" }}>
+                            {item.date}
+                            {photoCount > 1 ? ` • View all ${photoCount} photos` : ""}
+                          </span>
                         </div>
                       </>
                     )}
@@ -167,13 +254,13 @@ export default function Gallery() {
       </div>
 
       {mounted &&
-        activeItem &&
+        activeAlbum &&
         createPortal(
           <div
             className={styles.lightbox}
             role="dialog"
             aria-modal="true"
-            aria-label={activeItem.title}
+            aria-label={activeAlbum.title}
             onClick={closeLightbox}
           >
             <button
@@ -185,43 +272,133 @@ export default function Gallery() {
               &times;
             </button>
 
-            <button
-              type="button"
-              className={`${styles.lightboxArrow} ${styles.arrowLeft}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                navigateLightbox(-1);
-              }}
-              aria-label="Previous photo"
-            >
-              &#10094;
-            </button>
+            {viewMode === "single" && (
+              <button
+                type="button"
+                className={`${styles.lightboxArrow} ${styles.arrowLeft}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigateLightbox(-1);
+                }}
+                aria-label="Previous photo"
+              >
+                &#10094;
+              </button>
+            )}
 
             <div className={styles.lightboxContent} onClick={(e) => e.stopPropagation()}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={activeItem.url}
-                alt={activeItem.title}
-                className={styles.lightboxImage}
-              />
+              {hasMultiplePhotos && (
+                <div className={styles.lightboxToolbar}>
+                  <span className={styles.lightboxCounter}>
+                    {viewMode === "grid"
+                      ? `${activeAlbumPhotos.length} PHOTOS`
+                      : `${activePhotoIndex + 1} / ${activeAlbumPhotos.length}`}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.viewToggleBtn}
+                    onClick={() =>
+                      setViewMode((prev) => (prev === "single" ? "grid" : "single"))
+                    }
+                  >
+                    {viewMode === "single" ? "View All Photos" : "Back to Viewer"}
+                  </button>
+                </div>
+              )}
+
+              {viewMode === "grid" && hasMultiplePhotos ? (
+                <div className={styles.albumGrid}>
+                  {activeAlbumPhotos.map((photoUrl, idx) => (
+                    <button
+                      key={`${photoUrl}-${idx}`}
+                      type="button"
+                      className={`${styles.albumGridItem} ${
+                        idx === activePhotoIndex ? styles.thumbnailActive : ""
+                      }`}
+                      onClick={() => {
+                        setActivePhotoIndex(idx);
+                        setViewMode("single");
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photoUrl}
+                        alt={`${activeAlbum.title} ${idx + 1}`}
+                        className={styles.albumGridImg}
+                        loading="lazy"
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activePhotoUrl}
+                    alt={activeAlbum.title}
+                    className={styles.lightboxImage}
+                  />
+
+                  {hasMultiplePhotos && (
+                    <div className={styles.thumbnailStrip}>
+                      {activeAlbumPhotos.map((photoUrl, idx) => (
+                        <button
+                          key={`${photoUrl}-${idx}`}
+                          type="button"
+                          className={`${styles.thumbnailBtn} ${
+                            idx === activePhotoIndex ? styles.thumbnailActive : ""
+                          }`}
+                          onClick={() => setActivePhotoIndex(idx)}
+                          aria-label={`View photo ${idx + 1}`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photoUrl}
+                            alt={`${activeAlbum.title} thumbnail ${idx + 1}`}
+                            className={styles.thumbnailImg}
+                            loading="lazy"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
               <div className={styles.lightboxCaption}>
-                <span className={styles.lightboxCategory}>{activeItem.category}</span>
-                <h4 className={styles.lightboxTitle} style={{ color: "#ffffff" }}>{activeItem.title}</h4>
-                <p className={styles.lightboxDate} style={{ color: "#cbd5e1" }}>{activeItem.date}</p>
+                <span className={styles.lightboxCategory}>{activeAlbum.category}</span>
+                <h4 className={styles.lightboxTitle} style={{ color: "#ffffff" }}>
+                  {activeAlbum.title}
+                </h4>
+                <p className={styles.lightboxDate} style={{ color: "#cbd5e1" }}>
+                  {activeAlbum.date}
+                </p>
+                {hasSafeExternalLink && (
+                  <a
+                    href={activeAlbum.hyperlink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.externalLinkBtn}
+                  >
+                    Open External Folder &#8599;
+                  </a>
+                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              className={`${styles.lightboxArrow} ${styles.arrowRight}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                navigateLightbox(1);
-              }}
-              aria-label="Next photo"
-            >
-              &#10095;
-            </button>
+            {viewMode === "single" && (
+              <button
+                type="button"
+                className={`${styles.lightboxArrow} ${styles.arrowRight}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigateLightbox(1);
+                }}
+                aria-label="Next photo"
+              >
+                &#10095;
+              </button>
+            )}
           </div>,
           document.body
         )}
