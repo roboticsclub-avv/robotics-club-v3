@@ -9,6 +9,8 @@ import TextAnimation from "./ui/scroll-text";
 import GlitchTypewriter from "./ui/GlitchTypewriter";
 import Link from "next/link";
 import useTheme from "@/hooks/useTheme";
+import useAuth from "@/hooks/useAuth";
+import { isStaffRole } from "@/utils/constants";
 
 // 1. Spline Error Boundary to catch any WebGL/GPU compilation crashes on older devices
 class SplineErrorBoundary extends React.Component {
@@ -72,6 +74,8 @@ export default function Hero({ isReady }) {
   const [webglSupported, setWebglSupported] = useState(true);
   const [splineApp, setSplineApp] = useState(null);
   const { currentTheme } = useTheme();
+  const { isAuthenticated, isAdmin, profile } = useAuth();
+  const isStaff = isAdmin || isStaffRole(profile?.role);
   const themeRef = useRef(currentTheme);
 
   const applySplineTheme = useCallback((app, themeName) => {
@@ -370,16 +374,40 @@ export default function Hero({ isReady }) {
           </p>
 
           <div className={styles.heroCta}>
-            <Link href="/join-us" className={styles.ctaPrimary}>
-              Create Account <span>→</span>
-            </Link>
-            <Link href="/login?mode=general" className={styles.ctaSecondary}>
-              General Login
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link href={isStaff ? "/dashboard" : "/member"} className={styles.ctaPrimary}>
+                  {isStaff ? "Staff Portal" : "Member Hub"} <span>→</span>
+                </Link>
+                <Link href="/requisition" className={styles.ctaSecondary}>
+                  Request Hardware
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/join-us" className={styles.ctaPrimary}>
+                  Create Account <span>→</span>
+                </Link>
+                <Link href="/login?mode=general" className={styles.ctaSecondary}>
+                  General Login
+                </Link>
+              </>
+            )}
           </div>
 
-          <Link href="/join-us" className={styles.heroShortcut}>
-            Tap <span className={styles.key}>J</span> to open General / Primary signup
+          <Link
+            href={isAuthenticated ? (isStaff ? "/dashboard" : "/member") : "/join-us"}
+            className={styles.heroShortcut}
+          >
+            {isAuthenticated ? (
+              <>
+                Tap <span className={styles.key}>J</span> to open {isStaff ? "Staff Portal" : "Member Hub"}
+              </>
+            ) : (
+              <>
+                Tap <span className={styles.key}>J</span> to open General / Primary signup
+              </>
+            )}
           </Link>
         </div>
 

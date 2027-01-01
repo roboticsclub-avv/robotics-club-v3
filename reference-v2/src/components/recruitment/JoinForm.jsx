@@ -8,12 +8,16 @@ import FormProgress from "./FormProgress";
 import SuccessScreen from "./SuccessScreen";
 import Link from "next/link";
 import ThemeSwitcher from "@/components/ui/ThemeSwitcher";
+import useAuth from "@/hooks/useAuth";
+import { isStaffRole } from "@/utils/constants";
 
 const DRAFT_KEY = "robotics_recruitment_draft";
 const TOTAL_STEPS = 9;
 
 export default function JoinForm() {
   const router = useRouter();
+  const { user, profile, isAuthenticated, isAdmin, loading: authLoading, logout } = useAuth();
+  const isStaff = isAdmin || isStaffRole(profile?.role);
 
   // Flow Mode selection (null: Selection Screen, 'requisition': Hardware Requisition, 'recruitment': Core Team recruitment)
   const [flowMode, setFlowMode] = useState(null);
@@ -941,6 +945,69 @@ export default function JoinForm() {
 
   if (showOtpVerify) {
     return otpVerifyJSX;
+  }
+
+  // If the user is already signed in (and not completing a fresh signup flow),
+  // guide them to their portal instead of showing "Create Account" again.
+  if (!authLoading && isAuthenticated && !reqSuccess && !isCompleted && !submittingMsg && !reqSubmitting) {
+    const portalHref = isStaff ? "/dashboard" : "/member";
+    const portalLabel = isStaff ? "Open Staff Portal →" : "Open Member Hub →";
+    const displayName = profile?.name || user?.email?.split("@")[0] || "Member";
+
+    return (
+      <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-inter">
+        <div className="fixed top-4 right-4 z-30">
+          <ThemeSwitcher />
+        </div>
+        <div className="relative z-10 max-w-md w-full p-7 sm:p-8 rounded-xl bg-[var(--bg-card)] border-[1.5px] border-[var(--border-card)] shadow-[4px_4px_0px_var(--border-card)] text-center space-y-5">
+          <div className="w-12 h-12 mx-auto rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" className="w-6 h-6">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div className="space-y-2">
+            <span className="inline-block text-[10px] font-mono text-emerald-500 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded font-bold">
+              Already Signed In
+            </span>
+            <h1 className="text-2xl font-bold font-orbitron text-[var(--text-primary)]">
+              Welcome back, {displayName.split(" ")[0]}
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              Your account ({user?.email}) is already active. You don&apos;t need to create a new account.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2.5 pt-1">
+            <Link
+              href={portalHref}
+              className="w-full py-3 rounded-lg bg-[var(--accent-orange)] text-white font-orbitron font-bold text-xs tracking-wider hover:brightness-105 transition-all"
+            >
+              {portalLabel}
+            </Link>
+            <Link
+              href="/requisition"
+              className="w-full py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-card)] text-[var(--text-primary)] font-orbitron font-semibold text-xs tracking-wider hover:border-[var(--accent-steel)] transition-all"
+            >
+              Hardware Requisition
+            </Link>
+            <Link
+              href="/"
+              className="w-full py-2 text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            >
+              ← Back to Home
+            </Link>
+          </div>
+          <div className="pt-3 border-t border-[var(--border-subtle)]">
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="text-xs font-mono text-red-400 hover:underline"
+            >
+              Sign out to create a different account
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const reqSuccessScreenJSX = (

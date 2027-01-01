@@ -16,6 +16,8 @@ import Gallery from "@/components/Gallery";
 import Footer from "@/components/Footer";
 import LoadingScreen from "@/components/LoadingScreen";
 import Lenis from "lenis";
+import useAuth from "@/hooks/useAuth";
+import { isStaffRole } from "@/utils/constants";
 
 const sectionVariants = {
   hidden: { opacity: 0, y: 50 },
@@ -32,6 +34,8 @@ const sectionVariants = {
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const { isAuthenticated, isAdmin, profile } = useAuth();
+  const isStaff = isAdmin || isStaffRole(profile?.role);
 
   useEffect(() => {
     try {
@@ -80,7 +84,7 @@ export default function Home() {
         !isInput
       ) {
         e.preventDefault();
-        router.push("/join-us");
+        router.push(isAuthenticated ? (isStaff ? "/dashboard" : "/member") : "/join-us");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -91,7 +95,7 @@ export default function Home() {
       lenis.destroy();
       delete window.lenis;
     };
-  }, [isLoading, router]);
+  }, [isLoading, router, isAuthenticated, isStaff]);
 
   const handleLoadingFinish = () => {
     try {

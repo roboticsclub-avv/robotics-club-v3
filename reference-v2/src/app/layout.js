@@ -42,27 +42,30 @@ export const metadata = {
     "Embedded Systems",
   ],
   openGraph: {
-    title: "Robotics Club | Amrita Vishwa Vidyapeetham, Amaravati",
+    title: "Robotics Club — Amrita Amaravati | Join",
     description:
-      "Aerial, ground, marine, and assistive robotics engineering at Amrita Vishwa Vidyapeetham, Amaravati Campus.",
+      "Aerial · Ground · Marine · Assistive Robotics. Explore our lab projects, workshops, and create your account on-site at Amrita Vishwa Vidyapeetham, Amaravati.",
+    url: "https://roboticsclubavv.live/",
     type: "website",
     locale: "en_IN",
     siteName: "Robotics Club AVV",
     images: [
       {
-        url: "media/logo.png",
-        width: 512,
-        height: 512,
-        alt: "Robotics Club AVV Emblem",
+        url: "https://roboticsclubavv.live/og-preview.jpg",
+        secureUrl: "https://roboticsclubavv.live/og-preview.jpg",
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "Robotics Club — Amrita Vishwa Vidyapeetham, Amaravati",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Robotics Club | Amrita Vishwa Vidyapeetham, Amaravati",
+    title: "Robotics Club — Amrita Amaravati | Join",
     description:
-      "Robotics and Autonomous Systems Lab at Amrita Vishwa Vidyapeetham, Amaravati.",
-    images: ["media/logo.png"],
+      "Aerial · Ground · Marine · Assistive Robotics at Amrita Vishwa Vidyapeetham, Amaravati.",
+    images: ["https://roboticsclubavv.live/og-preview.jpg"],
   },
   robots: {
     index: true,

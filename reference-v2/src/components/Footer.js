@@ -1,8 +1,14 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./Footer.module.css";
+import useAuth from "@/hooks/useAuth";
+import { isStaffRole } from "@/utils/constants";
 
 export default function Footer() {
+  const { isAuthenticated, isAdmin, profile } = useAuth();
+  const isStaff = isAdmin || isStaffRole(profile?.role);
   return (
     <footer className={styles.footer} id="contact">
       <div className="container">
@@ -66,9 +72,22 @@ export default function Footer() {
             <span className={styles.footerLink} style={{ cursor: "default" }}>
               Room 609, A-Block — Amaravati Campus
             </span>
-            <Link href="/login?mode=general" className={styles.footerLink}>General Member Login</Link>
-            <Link href="/login?mode=primary" className={styles.footerLink}>Primary &amp; Staff Login</Link>
-            <Link href="/join-us" className={styles.footerLink}>Create Account (General / Primary)</Link>
+            {isAuthenticated ? (
+              <>
+                <Link href={isStaff ? "/dashboard" : "/member"} className={styles.footerLink}>
+                  {isStaff ? "Staff Portal" : "Member Hub"}
+                </Link>
+                <Link href="/requisition" className={styles.footerLink}>
+                  Hardware Requisition
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login?mode=general" className={styles.footerLink}>General Member Login</Link>
+                <Link href="/login?mode=primary" className={styles.footerLink}>Primary &amp; Staff Login</Link>
+                <Link href="/join-us" className={styles.footerLink}>Create Account (General / Primary)</Link>
+              </>
+            )}
           </div>
         </div>
 
