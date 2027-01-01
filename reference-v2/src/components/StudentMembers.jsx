@@ -69,6 +69,88 @@ const teamData = [
 
 const bgTilePath = `${basePath}/media/tile.background.PNG`;
 
+const teamDirectory = [
+  {
+    id: 'core',
+    name: 'Core',
+    members: [
+      { name: 'Shashwat Mishra', role: 'President', tier: 'lead', year: '3rd Year', branch: 'CSE-AI' },
+      { name: 'K. Geetha Akshaya SR', role: 'Vice President', tier: 'lead', year: '3rd Year', branch: 'CCE' },
+      { name: 'K. Venkata Sahith', role: 'General Secretary', tier: 'lead', year: '3rd Year', branch: 'CSE-AI' },
+    ],
+  },
+  {
+    id: 'technical',
+    name: 'Technical',
+    members: [
+      { name: 'Haseeb Rahaman', role: 'Technical Team Lead', tier: 'lead', year: '2nd Year', branch: 'CCE' },
+      { name: 'Maheswaran R', role: 'Executive', tier: 'executive', year: '2nd Year', branch: 'CSE' },
+      { name: 'Bandla Mandeep Ayyappa', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'CCE' },
+      { name: 'Charitha', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'CSE-AI' },
+      { name: 'Madhav Nair', role: 'Associate', tier: 'associate', year: '1st Year', branch: 'CCE' },
+    ],
+  },
+  {
+    id: 'it',
+    name: 'IT',
+    members: [
+      { name: 'Saptarshi Pal', role: 'IT & Data Team Lead', tier: 'lead', year: '2nd Year', branch: 'AIDS' },
+      { name: 'Utpal Lochan Das', role: 'Executive', tier: 'executive', year: '2nd Year', branch: 'CSE-AI' },
+      { name: 'Harshit', role: 'Associate', tier: 'associate', year: '1st Year', branch: 'CSE-AI' },
+    ],
+  },
+  {
+    id: 'data',
+    name: 'Data',
+    members: [
+      { name: 'Bonda Sree Harsha', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'AIDS' },
+      { name: 'Talla Ramcharan Reddy', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'CSE' },
+      { name: 'Bodavula Meghana', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'AIDS' },
+      { name: 'Damarla Manvitha Sri', role: 'Associate', tier: 'associate', year: '1st Year', branch: 'CSE-AI' },
+    ],
+  },
+  {
+    id: 'operations',
+    name: 'Operations Team',
+    members: [
+      { name: 'Harsha Vardhan Challa', role: 'Ops Team Lead', tier: 'lead', year: '2nd Year', branch: 'CSE-AI' },
+      { name: 'Vishal Sri Chandra Varma', role: 'Executive', tier: 'executive', year: '2nd Year', branch: 'CSE' },
+      { name: 'Beemireddy Venkata Bharghava Reddy', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'AIDS' },
+      { name: 'A. Subba Kishan', role: 'Associate', tier: 'associate', year: '2nd Year', branch: 'CCE' },
+    ],
+  },
+  {
+    id: 'media',
+    name: 'Media',
+    members: [
+      { name: 'Y Bhaargavaram', role: 'Media Team Lead', tier: 'lead', year: '3rd Year', branch: 'CSE-AI' },
+      { name: 'Tharun', role: 'Executive', tier: 'executive', year: '3rd Year', branch: 'CSE-AI' },
+      { name: 'Gangisetty Venkata Sai Chaturved', role: 'Associate', tier: 'associate', year: '1st Year', branch: 'QC' },
+    ],
+  },
+  {
+    id: 'pr-outreach',
+    name: 'PR and Outreach',
+    members: [
+      { name: 'Vijaya Shruthi', role: 'PRO Team Lead', tier: 'lead', year: '1st Year', branch: 'CSE-AI' },
+      { name: 'Tejasree Nallamothu', role: 'Associate', tier: 'associate', year: '1st Year', branch: 'CSE-AI' },
+    ],
+  },
+];
+
+const totalDirectoryMembers = teamDirectory.reduce((sum, team) => sum + team.members.length, 0);
+
+function getInitials(name) {
+  const parts = (name || '')
+    .replace(/\./g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'RC';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function StudentMembers() {
   const [selectedMember, setSelectedMember] = useState(null);
   const [mounted, setMounted] = useState(false);
@@ -164,6 +246,66 @@ export default function StudentMembers() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Team-wise Student Members Directory */}
+        <div className={styles.directoryWrapper}>
+          <div className={styles.directoryHeader}>
+            <h3 className={styles.directoryTitle}>TEAM DIRECTORY</h3>
+            <span className={styles.directorySummary}>
+              {totalDirectoryMembers} MEMBERS &middot; {teamDirectory.length} TEAMS
+            </span>
+          </div>
+
+          <div className={styles.teamsStack}>
+            {teamDirectory.map((team) => (
+              <div key={team.id} className={styles.teamGroup}>
+                <div className={styles.teamGroupHeader}>
+                  <h4 className={styles.teamGroupTitle}>{team.name}</h4>
+                  <span className={styles.teamGroupRule} aria-hidden="true" />
+                  <span className={styles.teamGroupCount}>
+                    {team.members.length} {team.members.length === 1 ? 'MEMBER' : 'MEMBERS'}
+                  </span>
+                </div>
+
+                <div className={styles.teamRosterGrid}>
+                  {team.members.map((member) => (
+                    <div
+                      key={`${team.id}-${member.name}`}
+                      className={`${styles.rosterCard} ${
+                        member.tier === 'lead'
+                          ? styles.rosterCardLead
+                          : member.tier === 'executive'
+                            ? styles.rosterCardExecutive
+                            : ''
+                      }`}
+                    >
+                      <div className={styles.rosterAvatar} aria-hidden="true">
+                        {getInitials(member.name)}
+                      </div>
+                      <div className={styles.rosterInfo}>
+                        <p className={styles.rosterName}>{member.name}</p>
+                        <p
+                          className={`${styles.rosterRole} ${
+                            member.tier === 'lead'
+                              ? styles.rosterRoleLead
+                              : member.tier === 'executive'
+                                ? styles.rosterRoleExecutive
+                                : ''
+                          }`}
+                        >
+                          {member.role}
+                        </p>
+                        <p className={styles.rosterMeta}>
+                          {member.year} &middot; {member.branch}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
