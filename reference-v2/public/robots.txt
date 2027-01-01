@@ -5,4 +5,4 @@ Disallow: /login/
 Disallow: /member/
 Disallow: /requisition/
 
-Sitemap: https://roboticsclub-avv.github.io/robotics-club-v3/sitemap.xml
+Sitemap: https://roboticsclubavv.live/sitemap.xml

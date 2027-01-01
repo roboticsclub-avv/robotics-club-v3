@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://roboticsclub-avv.github.io/robotics-club-v3/"),
+  metadataBase: new URL("https://roboticsclubavv.live/"),
   title: {
     default: "Robotics Club | Amrita Vishwa Vidyapeetham, Amaravati",
     template: "%s | Robotics Club AVV",
