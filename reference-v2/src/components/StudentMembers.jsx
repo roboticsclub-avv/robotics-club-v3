@@ -142,19 +142,14 @@ const totalDirectoryMembers = teamDirectory.reduce((sum, team) => sum + team.mem
 
 export default function StudentMembers() {
   const [selectedMember, setSelectedMember] = useState(null);
-  const [openTeams, setOpenTeams] = useState([]);
+  const [activeTeamId, setActiveTeamId] = useState(null);
   const [mounted, setMounted] = useState(false);
 
   const toggleTeam = (teamId) => {
-    setOpenTeams((prev) =>
-      prev.includes(teamId) ? prev.filter((id) => id !== teamId) : [...prev, teamId]
-    );
+    setActiveTeamId((prev) => (prev === teamId ? null : teamId));
   };
 
-  const allExpanded = openTeams.length === teamDirectory.length;
-  const toggleAllTeams = () => {
-    setOpenTeams(allExpanded ? [] : teamDirectory.map((t) => t.id));
-  };
+  const activeTeam = teamDirectory.find((t) => t.id === activeTeamId) || null;
 
   useEffect(() => {
     setMounted(true);
@@ -249,132 +244,133 @@ export default function StudentMembers() {
           ))}
         </div>
 
-        {/* Minimal Team-wise Dropdown Directory */}
+        {/* Compact Minimal Team Members Dropdown Bar */}
         <div className={styles.directoryWrapper}>
           <div className={styles.directoryHeader}>
             <div className={styles.directoryTitleGroup}>
-              <h3 className={styles.directoryTitle}>TEAM ROSTER</h3>
+              <h3 className={styles.directoryTitle}>TEAM MEMBERS</h3>
               <span className={styles.directorySummary}>
-                {String(teamDirectory.length).padStart(2, '0')} teams &middot; {totalDirectoryMembers} members
+                {totalDirectoryMembers} members &middot; {teamDirectory.length} teams
               </span>
             </div>
-            <button
-              type="button"
-              onClick={toggleAllTeams}
-              className={styles.expandAllBtn}
-            >
-              {allExpanded ? 'collapse all' : 'open all'}
-            </button>
+
+            {activeTeam && (
+              <button
+                type="button"
+                onClick={() => setActiveTeamId(null)}
+                className={styles.clearTeamBtn}
+              >
+                close &times;
+              </button>
+            )}
           </div>
 
-          <div className={styles.accordionList}>
-            {teamDirectory.map((team, teamIdx) => {
-              const isOpen = openTeams.includes(team.id);
-              const panelId = `team-panel-${team.id}`;
-
+          {/* Single sleek horizontal pill strip */}
+          <div className={styles.teamPillsRow} role="tablist" aria-label="Club teams">
+            {teamDirectory.map((team, idx) => {
+              const isActive = activeTeamId === team.id;
               return (
-                <div
+                <button
                   key={team.id}
-                  className={`${styles.accordionItem} ${isOpen ? styles.accordionItemOpen : ''}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls="active-team-panel"
+                  onClick={() => toggleTeam(team.id)}
+                  className={`${styles.teamPill} ${isActive ? styles.teamPillActive : ''}`}
                 >
-                  <button
-                    type="button"
-                    className={styles.accordionTrigger}
-                    onClick={() => toggleTeam(team.id)}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
+                  <span className={styles.teamPillIndex}>
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className={styles.teamPillName}>{team.name}</span>
+                  <span className={styles.teamPillCount}>
+                    {String(team.members.length).padStart(2, '0')}
+                  </span>
+                  <svg
+                    className={`${styles.teamPillChevron} ${
+                      isActive ? styles.teamPillChevronOpen : ''
+                    }`}
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
                   >
-                    <div className={styles.accordionTriggerLeft}>
-                      <span className={styles.teamIndex}>
-                        {String(teamIdx + 1).padStart(2, '0')}
-                      </span>
-                      <span className={styles.teamGroupTitle}>{team.name}</span>
-                      <span className={styles.teamCountPill}>
-                        {String(team.members.length).padStart(2, '0')}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`${styles.plusIcon} ${isOpen ? styles.plusIconOpen : ''}`}
-                      aria-hidden="true"
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      >
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
-                    </span>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={panelId}
-                        key="content"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                        className={styles.accordionPanel}
-                      >
-                        <div className={styles.rosterList}>
-                          {team.members.map((member, mIdx) => (
-                            <motion.div
-                              key={`${team.id}-${member.name}`}
-                              initial={{ opacity: 0, y: 6 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{
-                                duration: 0.22,
-                                delay: mIdx * 0.035,
-                                ease: [0.16, 1, 0.3, 1],
-                              }}
-                              className={styles.rosterRow}
-                            >
-                              <div className={styles.rosterRowMain}>
-                                <span
-                                  className={`${styles.rosterDot} ${
-                                    member.tier === 'lead'
-                                      ? styles.rosterDotLead
-                                      : member.tier === 'executive'
-                                        ? styles.rosterDotExecutive
-                                        : ''
-                                  }`}
-                                  aria-hidden="true"
-                                />
-                                <span className={styles.rosterName}>{member.name}</span>
-                              </div>
-
-                              <span
-                                className={`${styles.rosterRolePill} ${
-                                  member.tier === 'lead'
-                                    ? styles.rosterRoleLead
-                                    : member.tier === 'executive'
-                                      ? styles.rosterRoleExecutive
-                                      : ''
-                                }`}
-                              >
-                                {member.role}
-                              </span>
-
-                              <span className={styles.rosterMeta}>
-                                {member.year} &middot; {member.branch}
-                              </span>
-                            </motion.div>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
               );
             })}
           </div>
+
+          {/* Smooth compact dropdown drawer for the selected team */}
+          <AnimatePresence initial={false} mode="wait">
+            {activeTeam && (
+              <motion.div
+                id="active-team-panel"
+                role="tabpanel"
+                key={activeTeam.id}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className={styles.drawerOverflow}
+              >
+                <div className={styles.drawerCard}>
+                  <div className={styles.drawerGrid}>
+                    {activeTeam.members.map((member, mIdx) => (
+                      <motion.div
+                        key={`${activeTeam.id}-${member.name}`}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.18,
+                          delay: mIdx * 0.03,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className={styles.rosterRow}
+                      >
+                        <div className={styles.rosterRowMain}>
+                          <span
+                            className={`${styles.rosterDot} ${
+                              member.tier === 'lead'
+                                ? styles.rosterDotLead
+                                : member.tier === 'executive'
+                                  ? styles.rosterDotExecutive
+                                  : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className={styles.rosterName}>{member.name}</span>
+                        </div>
+
+                        <div className={styles.rosterRowMeta}>
+                          <span
+                            className={`${styles.rosterRolePill} ${
+                              member.tier === 'lead'
+                                ? styles.rosterRoleLead
+                                : member.tier === 'executive'
+                                  ? styles.rosterRoleExecutive
+                                  : ''
+                            }`}
+                          >
+                            {member.role}
+                          </span>
+                          <span className={styles.rosterMeta}>
+                            {member.year} &middot; {member.branch}
+                          </span>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 

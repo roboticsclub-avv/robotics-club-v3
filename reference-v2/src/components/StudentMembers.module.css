@@ -495,35 +495,35 @@
 }
 
 /* ========================================= */
-/* MINIMAL GEN-Z TEAM DROPDOWN ROSTER        */
+/* COMPACT MINIMAL TEAM MEMBERS DROPDOWN BAR */
 /* ========================================= */
 .directoryWrapper {
-  max-width: 980px;
-  margin: 4.5rem auto 1.5rem;
-  padding: 0 0.25rem;
+  max-width: 1120px;
+  margin: 3rem auto 0.5rem;
+  padding: 1.5rem 0.25rem 0;
+  border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
   text-align: left;
 }
 
 .directoryHeader {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.2));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .directoryTitleGroup {
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
 }
 
 .directoryTitle {
   font-family: var(--font-orbitron), 'Orbitron', sans-serif;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   color: var(--text-primary, #ffffff);
@@ -532,154 +532,124 @@
 
 .directorySummary {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
   color: var(--text-muted, #94a3b8);
 }
 
-.expandAllBtn {
+.clearTeamBtn {
   background: transparent;
   border: 1px solid var(--border-card, rgba(148, 163, 184, 0.25));
   border-radius: 999px;
-  padding: 0.42rem 0.95rem;
+  padding: 0.28rem 0.75rem;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
   color: var(--text-secondary, #cbd5e1);
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
-.expandAllBtn:hover {
+.clearTeamBtn:hover {
   border-color: var(--accent-steel, #8DB8E3);
   color: var(--accent-steel, #8DB8E3);
   background: rgba(141, 184, 227, 0.08);
 }
 
-.accordionList {
+.teamPillsRow {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.accordionItem {
-  border-bottom: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.18));
-  transition: border-color 0.25s ease;
-}
-
-.accordionItemOpen {
-  border-bottom-color: rgba(141, 184, 227, 0.45);
-}
-
-.accordionTrigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 0.5rem;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: inherit;
-  text-align: left;
-  transition: background 0.22s ease, padding-left 0.22s ease;
-}
-
-.accordionTrigger:hover {
-  background: rgba(141, 184, 227, 0.045);
-  padding-left: 0.85rem;
-}
-
-.accordionTriggerLeft {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.teamIndex {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  color: var(--text-muted, #64748b);
-  transition: color 0.22s ease;
-}
-
-.accordionTrigger:hover .teamIndex,
-.accordionItemOpen .teamIndex {
-  color: var(--accent-steel, #8DB8E3);
-}
-
-.teamGroupTitle {
-  font-family: var(--font-inter), sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-primary, #f8fafc);
-  transition: transform 0.22s ease;
-}
-
-.teamCountPill {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  padding: 0.18rem 0.52rem;
-  border-radius: 999px;
-  color: var(--text-muted, #94a3b8);
-  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.24));
-  background: rgba(148, 163, 184, 0.06);
-}
-
-.plusIcon {
+.teamPill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
   border-radius: 999px;
-  border: 1px solid transparent;
-  color: var(--text-secondary, #94a3b8);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-    color 0.22s ease,
-    border-color 0.22s ease,
-    background 0.22s ease;
-  flex-shrink: 0;
+  background: rgba(148, 163, 184, 0.04);
+  border: 1px solid var(--border-card, rgba(148, 163, 184, 0.22));
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
 }
 
-.accordionTrigger:hover .plusIcon {
+.teamPill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(141, 184, 227, 0.45);
+  background: rgba(141, 184, 227, 0.08);
+}
+
+.teamPillActive {
+  border-color: var(--accent-steel, #8DB8E3);
+  background: rgba(141, 184, 227, 0.14);
+}
+
+.teamPillIndex {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  color: var(--text-muted, #64748b);
+  transition: color 0.2s ease;
+}
+
+.teamPill:hover .teamPillIndex,
+.teamPillActive .teamPillIndex {
   color: var(--accent-steel, #8DB8E3);
-  border-color: rgba(141, 184, 227, 0.3);
 }
 
-.plusIconOpen {
-  transform: rotate(45deg);
+.teamPillName {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.teamPillCount {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.62rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.teamPillChevron {
+  color: var(--text-muted, #64748b);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.teamPillActive .teamPillChevron {
+  transform: rotate(180deg);
   color: var(--accent-steel, #8DB8E3);
-  border-color: rgba(141, 184, 227, 0.38);
-  background: rgba(141, 184, 227, 0.1);
 }
 
-.accordionPanel {
+.drawerOverflow {
   overflow: hidden;
 }
 
-.rosterList {
-  padding: 0.25rem 0.5rem 1.35rem 2.7rem;
-  display: flex;
-  flex-direction: column;
+.drawerCard {
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(141, 184, 227, 0.28);
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.drawerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 1.5rem;
 }
 
 .rosterRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) auto minmax(0, 0.85fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  padding: 0.72rem 0.65rem;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.52rem 0.45rem;
   border-radius: 8px;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
   transition: background 0.18s ease;
-}
-
-.rosterRow + .rosterRow {
-  border-top: 1px dashed rgba(148, 163, 184, 0.14);
 }
 
 .rosterRow:hover {
@@ -689,7 +659,7 @@
 .rosterRowMain {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   min-width: 0;
 }
 
@@ -712,24 +682,29 @@
 
 .rosterName {
   font-family: var(--font-inter), sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--text-primary, #f8fafc);
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.rosterRowMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
 }
 
 .rosterRolePill {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: lowercase;
-  padding: 0.22rem 0.62rem;
+  padding: 0.14rem 0.52rem;
   border-radius: 999px;
   border: 1px solid var(--border-card, rgba(148, 163, 184, 0.22));
   color: var(--text-secondary, #94a3b8);
-  background: transparent;
   white-space: nowrap;
 }
 
@@ -747,19 +722,37 @@
 
 .rosterMeta {
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   color: var(--text-muted, #64748b);
-  text-align: right;
   white-space: nowrap;
 }
 
 /* Aurora Light Theme Tuning */
-:global(.theme-aurora) .accordionItemOpen {
-  border-bottom-color: rgba(75, 126, 179, 0.45);
+:global(.theme-aurora) .teamPill {
+  background: rgba(15, 23, 42, 0.03);
 }
 
-:global(.theme-aurora) .accordionTrigger:hover {
-  background: rgba(75, 126, 179, 0.06);
+:global(.theme-aurora) .teamPill:hover {
+  border-color: rgba(59, 110, 165, 0.45);
+  background: rgba(75, 126, 179, 0.08);
+}
+
+:global(.theme-aurora) .teamPillActive {
+  border-color: #3b6ea5;
+  background: rgba(75, 126, 179, 0.14);
+}
+
+:global(.theme-aurora) .teamPill:hover .teamPillIndex,
+:global(.theme-aurora) .teamPillActive .teamPillIndex,
+:global(.theme-aurora) .teamPillActive .teamPillChevron,
+:global(.theme-aurora) .clearTeamBtn:hover {
+  color: #265180;
+  border-color: rgba(59, 110, 165, 0.45);
+}
+
+:global(.theme-aurora) .drawerCard {
+  border-color: rgba(59, 110, 165, 0.3);
+  background: rgba(248, 250, 252, 0.85);
 }
 
 :global(.theme-aurora) .rosterRow:hover {
@@ -783,37 +776,20 @@
   background: rgba(30, 41, 59, 0.05);
 }
 
-:global(.theme-aurora) .expandAllBtn:hover,
-:global(.theme-aurora) .accordionTrigger:hover .teamIndex,
-:global(.theme-aurora) .accordionItemOpen .teamIndex,
-:global(.theme-aurora) .plusIconOpen {
-  color: #265180;
-  border-color: rgba(59, 110, 165, 0.4);
-}
-
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .directoryWrapper {
-    margin-top: 3.25rem;
+    margin-top: 2.5rem;
   }
 
-  .teamGroupTitle {
-    font-size: 1rem;
+  .drawerGrid {
+    grid-template-columns: 1fr;
   }
 
-  .rosterList {
-    padding: 0.15rem 0.15rem 1.15rem 1rem;
+  .teamPill {
+    padding: 0.42rem 0.72rem;
   }
 
-  .rosterRow {
-    grid-template-columns: 1fr auto;
-    gap: 0.35rem 0.75rem;
-    padding: 0.75rem 0.45rem;
-  }
-
-  .rosterMeta {
-    grid-column: 1 / -1;
-    text-align: left;
-    padding-left: 1.05rem;
-    font-size: 0.67rem;
+  .teamPillName {
+    font-size: 0.78rem;
   }
 }
